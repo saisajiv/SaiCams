@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SaiCams — My Home Cameras</title>
+<meta name="theme-color" content="#0b1026">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:title" content="SaiCams — My Home Cameras">
+<meta property="og:description" content="View your own home IP cameras in one grid. Links stay on your device.">
+<meta property="og:image" content="https://saisajiv.github.io/SaiCams/logo.png">
+<meta property="og:url" content="https://saisajiv.github.io/SaiCams/">
+<meta name="twitter:card" content="summary_large_image">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#0b1026;color:#eef1ff;min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:rgba(11,16,38,.92);backdrop-filter:blur(10px);padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #232a52}
+header h1{font-size:20px;margin:0;flex:1} header .sub{font-size:12px;color:#9aa6d8}
+button{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;background:#232a52;color:#fff;font-size:14px}
+button.primary{background:#2f6bff} button.danger{background:#5a2030;color:#ffb3c2} button:active{transform:scale(.97)}
+main{padding:14px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:#141a38;border:1px solid #232a52;border-radius:18px;overflow:hidden}
+.view{position:relative;aspect-ratio:16/9;background:#05070f;cursor:pointer}
+.view img,.view video,.view iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.dot{position:absolute;top:10px;left:10px;width:12px;height:12px;border-radius:50%;background:#f5c542;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.dot.live{background:#35e08a}.dot.error{background:#ff5470}
+.badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.meta{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.meta b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:#9aa6d8;display:block;font-weight:400}
+.iconbtn{padding:8px 10px;border-radius:10px}
+.panel{background:#141a38;border:1px solid #232a52;border-radius:18px;padding:16px;margin:14px 0}
+.panel h2{margin:0 0 10px;font-size:17px}.panel p,.panel li{color:#c6cdf2;line-height:1.55;font-size:14px}
+code{background:#0b1026;padding:2px 6px;border-radius:6px;color:#8fd3ff;word-break:break-all}
+label{display:block;font-size:13px;color:#9aa6d8;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3468;background:#0b1026;color:#fff;font-size:15px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#big{position:fixed;inset:0;background:#05070f;z-index:20;display:none;flex-direction:column}
+#big.open{display:flex}
+#big .bar{display:flex;gap:8px;align-items:center;padding:12px;background:#0b1026}
+#big .bar b{flex:1}
+#bigView{flex:1;position:relative;min-height:0}
+#bigView img,#bigView video,#bigView iframe{width:100%;height:100%;object-fit:contain;border:0}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232a52;padding:10px 16px;border-radius:999px;display:none;z-index:30;font-weight:700;max-width:92vw;text-align:center}
+.empty{text-align:center;color:#9aa6d8;padding:34px 12px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:18px}}
+</style></head><body>
+<header><div style="font-size:26px">📹</div><div style="flex:1"><h1>SaiCams</h1><div class="sub">My home cameras · links stay on this device</div></div>
+<button id="refreshAll">↻ Refresh</button><button class="primary" id="addBtn">＋ Add camera</button></header>
+<main>
+<div id="grid" class="grid"></div>
+<div id="empty" class="empty" style="display:none">No cameras yet. Tap <b>Add camera</b> and paste your camera link.</div>
+
+<section class="panel" id="formPanel" style="display:none">
+<h2 id="formTitle">Add camera</h2>
+<label>Camera name</label><input id="fName" placeholder="e.g. Front Door">
+<label>Camera URL</label><input id="fUrl" placeholder="http://192.168.1.50:8080/video.mjpg" autocapitalize="off" autocorrect="off">
+<label>Type</label><select id="fType">
+<option value="auto">Auto-detect from URL</option><option value="mjpeg">MJPEG stream (.mjpg / .cgi)</option>
+<option value="hls">HLS stream (.m3u8)</option><option value="snapshot">Snapshot image (.jpg, auto-refresh)</option>
+<option value="embed">Web page / embed (iframe)</option></select>
+<label>Snapshot refresh (seconds, snapshot type only)</label><input id="fRefresh" type="number" min="1" max="60" value="2">
+<div class="row"><button class="primary" id="saveBtn">Save camera</button><button id="cancelBtn">Cancel</button></div>
+<p>🔒 Privacy: camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</p>
+</section>
+
+<section class="panel">
+<h2>How to find your camera link</h2>
+<ul>
+<li>Find the camera's IP address in your router app or camera app (often like <code>192.168.1.50</code>).</li>
+<li>Common MJPEG links: <code>http://CAMERA-IP:8080/video.mjpg</code>, <code>http://CAMERA-IP/cgi-bin/mjpg/video.cgi</code>, <code>http://CAMERA-IP:8080/?action=stream</code></li>
+<li>Snapshot link example: <code>http://CAMERA-IP/snapshot.jpg</code> — SaiCams refreshes it automatically.</li>
+<li>HLS links end in <code>.m3u8</code> and play with sound controls.</li>
+<li><b>RTSP</b> links (<code>rtsp://...</code>) cannot play directly in a browser. Turn on MJPEG or HLS in your camera/NVR settings, or use a converter on a home computer.</li>
+<li>⚠️ Never share camera links or passwords publicly. This page is public, but your links stay on your device. Best: use cameras on home Wi-Fi or through a VPN, and give cameras strong passwords.</li>
+<li>Note: if this page is opened over HTTPS, some browsers block plain <code>http://</code> camera links (mixed content). If a camera shows an error, try the camera's HTTPS link if it has one.</li>
+</ul>
+</section>
+</main>
+
+<div id="big"><div class="bar"><button id="backBtn">← Back</button><b id="bigName"></b>
+<button id="muteBtn">🔇</button><button id="snapBtn">📸 Save frame</button><button id="bigRefresh">↻</button></div>
+<div id="bigView"></div></div>
+<div id="toast"></div>
+
+<script>
+const KEY='saicams.cameras.v1';
+const DEMOS=[
+ {id:'demo1',name:'Demo Stream (test video)',url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',type:'hls',refresh:2,demo:true},
+ {id:'demo2',name:'Demo Snapshot (refreshing photo)',url:'https://picsum.photos/640/360',type:'snapshot',refresh:5,demo:true}
+];
+let cams=load(), editingId=null, timers=[], hlsList=[], bigCam=null;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEMOS.slice()}
+function save(){localStorage.setItem(KEY,JSON.stringify(cams))}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function detect(url,type){if(type&&type!=='auto')return type;const u=url.toLowerCase();
+ if(u.includes('.m3u8'))return 'hls';
+ if(u.includes('.mjpg')||u.includes('mjpg')||u.includes('.cgi')||u.includes('action=stream'))return 'mjpeg';
+ if(/\.(jpg|jpeg|png)(\?|$)/.test(u)||u.includes('snapshot'))return 'snapshot';
+ return 'embed'}
+function clearMedia(){timers.forEach(clearInterval);timers=[];hlsList.forEach(h=>{try{h.destroy()}catch(e){}});hlsList=[]}
+function makeView(cam,big){
+ const wrap=document.createElement('div');wrap.className=big?'':'view';if(big)wrap.style.cssText='width:100%;height:100%';
+ const dot=document.createElement('span');dot.className='dot';
+ const type=detect(cam.url,cam.type);
+ let el;
+ if(type==='hls'){
+   el=document.createElement('video');el.autoplay=true;el.muted=true;el.playsInline=true;el.controls=!!big;
+   if(window.Hls&&Hls.isSupported()){const h=new Hls();h.loadSource(cam.url);h.attachMedia(el);hlsList.push(h);
+     h.on(Hls.Events.MANIFEST_PARSED,()=>{dot.className='dot live';el.play().catch(()=>{})});
+     h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)dot.className='dot error'});}
+   else if(el.canPlayType('application/vnd.apple.mpegurl')){el.src=cam.url;el.addEventListener('canplay',()=>dot.className='dot live')}
+   else dot.className='dot error';
+   el.addEventListener('playing',()=>dot.className='dot live');el.addEventListener('error',()=>dot.className='dot error');
+ }else if(type==='snapshot'){
+   el=document.createElement('img');el.alt=cam.name;
+   const upd=()=>{el.src=cam.url+(cam.url.includes('?')?'&':'?')+'t='+Date.now()};
+   el.onload=()=>dot.className='dot live';el.onerror=()=>dot.className='dot error';upd();
+   timers.push(setInterval(upd,Math.max(1,cam.refresh||2)*1000));
+ }else if(type==='mjpeg'){
+   el=document.createElement('img');el.alt=cam.name;el.src=cam.url;
+   el.onload=()=>dot.className='dot live';el.onerror=()=>dot.className='dot error';
+ }else{
+   el=document.createElement('iframe');el.src=cam.url;el.allow='autoplay; fullscreen';
+   el.onload=()=>dot.className='dot live';
+ }
+ wrap.appendChild(el);wrap.appendChild(dot);
+ if(cam.demo){const b=document.createElement('span');b.className='badge';b.textContent='DEMO';wrap.appendChild(b)}
+ wrap._el=el;wrap._type=type;return wrap;
+}
+function render(){
+ clearMedia();
+ const grid=document.getElementById('grid');grid.innerHTML='';
+ document.getElementById('empty').style.display=cams.length?'none':'block';
+ cams.forEach((cam,i)=>{
+  const card=document.createElement('div');card.className='card';
+  const view=makeView(cam,false);view.title='Tap for big view';
+  view.onclick=()=>openBig(cam);
+  const meta=document.createElement('div');meta.className='meta';
+  meta.innerHTML='<b></b>';meta.querySelector('b').textContent=cam.name;
+  const small=document.createElement('small');small.textContent=detect(cam.url,cam.type).toUpperCase();meta.querySelector('b').appendChild(small);
+  const mk=(t,fn,cls)=>{const b=document.createElement('button');b.className='iconbtn '+(cls||'');b.textContent=t;b.onclick=fn;return b};
+  meta.appendChild(mk('⬆',()=>{if(i>0){[cams[i-1],cams[i]]=[cams[i],cams[i-1]];save();render()}}));
+  meta.appendChild(mk('⬇',()=>{if(i<cams.length-1){[cams[i+1],cams[i]]=[cams[i],cams[i+1]];save();render()}}));
+  meta.appendChild(mk('✏️',()=>openForm(cam)));
+  meta.appendChild(mk('🗑',()=>{if(confirm('Delete '+cam.name+'?')){cams=cams.filter(c=>c.id!==cam.id);save();render();toast('Camera deleted')} },'danger'));
+  card.appendChild(view);card.appendChild(meta);grid.appendChild(card);
+ });
+}
+function openBig(cam){
+ bigCam=cam;document.getElementById('bigName').textContent=cam.name;
+ const bv=document.getElementById('bigView');bv.innerHTML='';
+ const v=makeView(cam,true);bv.appendChild(v);bv._view=v;
+ document.getElementById('big').classList.add('open');
+ document.getElementById('muteBtn').textContent='🔇';
+}
+function closeBig(){document.getElementById('big').classList.remove('open');document.getElementById('bigView').innerHTML='';bigCam=null;render()}
+document.getElementById('backBtn').onclick=closeBig;
+document.getElementById('bigRefresh').onclick=()=>{if(bigCam)openBig(bigCam)};
+document.getElementById('muteBtn').onclick=e=>{
+ const v=document.getElementById('bigView')._view;
+ if(v&&v._el&&v._el.tagName==='VIDEO'){v._el.muted=!v._el.muted;e.target.textContent=v._el.muted?'🔇':'🔊'}
+ else toast('Sound only works on HLS streams');
+};
+document.getElementById('snapBtn').onclick=()=>{
+ const v=document.getElementById('bigView')._view;if(!v)return;
+ const el=v._el;
+ try{
+  const c=document.createElement('canvas');
+  c.width=el.videoWidth||el.naturalWidth||640;c.height=el.videoHeight||el.naturalHeight||360;
+  c.getContext('2d').drawImage(el,0,0,c.width,c.height);
+  const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download=(bigCam?bigCam.name:'camera')+'.png';a.click();
+  toast('Frame saved 📸');
+ }catch(e){toast('Cannot save frame from this camera (browser blocked it)')}
+};
+function openForm(cam){
+ editingId=cam?cam.id:null;
+ document.getElementById('formTitle').textContent=cam?'Edit camera':'Add camera';
+ document.getElementById('fName').value=cam?cam.name:'';
+ document.getElementById('fUrl').value=cam?cam.url:'';
+ document.getElementById('fType').value=cam?cam.type:'auto';
+ document.getElementById('fRefresh').value=cam?(cam.refresh||2):2;
+ const p=document.getElementById('formPanel');p.style.display='block';p.scrollIntoView({behavior:'smooth'});
+}
+document.getElementById('addBtn').onclick=()=>openForm(null);
+document.getElementById('cancelBtn').onclick=()=>document.getElementById('formPanel').style.display='none';
+document.getElementById('refreshAll').onclick=()=>{render();toast('Refreshing cameras ↻')};
+document.getElementById('saveBtn').onclick=()=>{
+ const name=document.getElementById('fName').value.trim()||'Camera';
+ const url=document.getElementById('fUrl').value.trim();
+ if(!url){toast('Paste a camera URL first');return}
+ if(/^rtsp:/i.test(url)){toast('RTSP cannot play in a browser — use MJPEG/HLS link');return}
+ const data={name,url,type:document.getElementById('fType').value,refresh:parseInt(document.getElementById('fRefresh').value)||2};
+ if(editingId){cams=cams.map(c=>c.id===editingId?Object.assign({},c,data,{demo:false}):c)}
+ else cams.push(Object.assign({id:'c'+Date.now()},data));
+ save();document.getElementById('formPanel').style.display='none';render();toast('Camera saved 📹');
+};
+render();
+</script></body></html>
