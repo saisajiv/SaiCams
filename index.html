@@ -12,46 +12,71 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;background:#0b1026;color:#eef1ff;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:rgba(11,16,38,.92);backdrop-filter:blur(10px);padding:14px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #232a52}
-header h1{font-size:20px;margin:0;flex:1} header .sub{font-size:12px;color:#9aa6d8}
-button{border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer;background:#232a52;color:#fff;font-size:14px}
-button.primary{background:#2f6bff} button.danger{background:#5a2030;color:#ffb3c2} button:active{transform:scale(.97)}
-main{padding:14px;max-width:1200px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
-.card{background:#141a38;border:1px solid #232a52;border-radius:18px;overflow:hidden}
-.view{position:relative;aspect-ratio:16/9;background:#05070f;cursor:pointer}
+:root{--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.16);--stroke:rgba(255,255,255,.28);--shadow:0 18px 45px rgba(2,6,28,.45)}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#f4f6ff;min-height:100vh;background:#070b22;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:
+ radial-gradient(42% 38% at 12% 8%,rgba(64,224,255,.55),transparent 65%),
+ radial-gradient(40% 42% at 88% 12%,rgba(255,64,180,.48),transparent 65%),
+ radial-gradient(48% 45% at 78% 88%,rgba(124,92,255,.55),transparent 65%),
+ radial-gradient(38% 38% at 8% 92%,rgba(46,255,170,.38),transparent 65%),
+ linear-gradient(150deg,#0a1030,#101a4d 45%,#1b0f3d);filter:saturate(1.25)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,8,26,.18),rgba(5,8,26,.55))}
+.glass{background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7)}
+header{position:sticky;top:10px;z-index:15;margin:10px 12px 0;border-radius:26px;padding:13px 16px;display:flex;align-items:center;gap:10px}
+header h1{font-size:20px;margin:0;flex:1;text-shadow:0 1px 12px rgba(0,0,0,.35)} header .sub{font-size:12px;color:#dbe4ff;opacity:.9}
+button{border:1px solid var(--stroke);border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer;color:#fff;font-size:14px;background:var(--glass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(2,6,28,.35);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);transition:transform .18s,background .18s,box-shadow .18s}
+button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)} button:active{transform:scale(.96)}
+button.primary{background:linear-gradient(135deg,rgba(70,150,255,.85),rgba(150,80,255,.85))}
+button.danger{background:rgba(255,70,110,.32);color:#ffd7df}
+main{padding:16px 14px 34px;max-width:1200px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{border-radius:26px;overflow:hidden;padding:8px;transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.view{position:relative;aspect-ratio:16/9;background:#05070f;cursor:pointer;border-radius:19px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
 .view img,.view video,.view iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
-.dot{position:absolute;top:10px;left:10px;width:12px;height:12px;border-radius:50%;background:#f5c542;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.dot{position:absolute;top:10px;left:10px;width:12px;height:12px;border-radius:50%;background:#f5c542;box-shadow:0 0 0 3px rgba(0,0,0,.35),0 0 14px currentColor}
 .dot.live{background:#35e08a}.dot.error{background:#ff5470}
-.badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700}
-.meta{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.badge{position:absolute;top:8px;right:8px;background:rgba(10,14,40,.45);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em}
+.meta{padding:11px 6px 4px;display:flex;align-items:center;gap:7px}
 .meta b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta small{color:#9aa6d8;display:block;font-weight:400}
-.iconbtn{padding:8px 10px;border-radius:10px}
-.panel{background:#141a38;border:1px solid #232a52;border-radius:18px;padding:16px;margin:14px 0}
-.panel h2{margin:0 0 10px;font-size:17px}.panel p,.panel li{color:#c6cdf2;line-height:1.55;font-size:14px}
-code{background:#0b1026;padding:2px 6px;border-radius:6px;color:#8fd3ff;word-break:break-all}
-label{display:block;font-size:13px;color:#9aa6d8;margin:10px 0 4px}
-input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3468;background:#0b1026;color:#fff;font-size:15px}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-#big{position:fixed;inset:0;background:#05070f;z-index:20;display:none;flex-direction:column}
+.meta small{color:#cfd9ff;display:block;font-weight:600;opacity:.85}
+.iconbtn{padding:8px 10px}
+.panel{border-radius:26px;padding:18px;margin:16px 0}
+.panel h2{margin:0 0 10px;font-size:17px}.panel p,.panel li{color:#eef2ff;line-height:1.6;font-size:14px}
+code{background:rgba(5,8,26,.55);border:1px solid rgba(255,255,255,.16);padding:2px 7px;border-radius:8px;color:#9fe3ff;word-break:break-all}
+label{display:block;font-size:13px;color:#dbe4ff;margin:11px 0 5px;font-weight:600}
+input,select{width:100%;padding:13px;border-radius:16px;border:1px solid var(--stroke);background:rgba(8,12,36,.42);color:#fff;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+#big{position:fixed;inset:0;background:#05070f;z-index:40;display:none;flex-direction:column}
 #big.open{display:flex}
-#big .bar{display:flex;gap:8px;align-items:center;padding:12px;background:#0b1026}
+#big .bar{display:flex;gap:8px;align-items:center;margin:10px;padding:11px 13px;border-radius:24px}
 #big .bar b{flex:1}
 #bigView{flex:1;position:relative;min-height:0}
 #bigView img,#bigView video,#bigView iframe{width:100%;height:100%;object-fit:contain;border:0}
-#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#232a52;padding:10px 16px;border-radius:999px;display:none;z-index:30;font-weight:700;max-width:92vw;text-align:center}
-.empty{text-align:center;color:#9aa6d8;padding:34px 12px}
-@media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:18px}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 18px;border-radius:999px;display:none;z-index:60;font-weight:700;max-width:92vw;text-align:center}
+.empty{text-align:center;color:#e6ecff;padding:38px 16px;border-radius:26px}
+#scrim{position:fixed;inset:0;background:rgba(3,5,20,.45);backdrop-filter:blur(4px);z-index:48;opacity:0;pointer-events:none;transition:opacity .25s}
+#scrim.open{opacity:1;pointer-events:auto}
+#menu{position:fixed;top:10px;right:10px;bottom:10px;width:min(430px,calc(100vw - 20px));z-index:50;border-radius:30px;padding:20px;overflow-y:auto;transform:translateX(calc(100% + 24px));transition:transform .32s cubic-bezier(.32,.72,.24,1)}
+#menu.open{transform:none}
+#menu h2{margin:2px 0 4px;font-size:22px}#menu h3{margin:20px 0 6px;font-size:15px}
+#menu p,#menu li{color:#eef2ff;line-height:1.62;font-size:14px}
+#menu ul,#menu ol{padding-left:20px;margin:6px 0}
+.menuTop{display:flex;align-items:center;gap:10px}.menuTop h2{flex:1}
+.menuBtn{display:flex;width:100%;text-align:left;align-items:center;gap:11px;margin-top:10px;padding:14px 16px;border-radius:20px;font-size:15px}
+.menuBtn span{font-size:19px}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ .glass,button,#toast{background:rgba(22,28,64,.96)}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
 </style></head><body>
-<header><div style="font-size:26px">📹</div><div style="flex:1"><h1>SaiCams</h1><div class="sub">My home cameras · links stay on this device</div></div>
-<button id="refreshAll">↻ Refresh</button><button class="primary" id="addBtn">＋ Add camera</button></header>
+<header class="glass"><div style="font-size:26px">📹</div><div style="flex:1"><h1>SaiCams</h1><div class="sub">My home cameras · links stay on this device</div></div>
+<button id="refreshAll">↻ Refresh</button><button class="primary" id="addBtn">＋ Add camera</button><button id="menuBtn" aria-label="Open menu">☰ Menu</button></header>
 <main>
 <div id="grid" class="grid"></div>
-<div id="empty" class="empty" style="display:none">No cameras yet. Tap <b>Add camera</b> and paste your camera link.</div>
+<div id="empty" class="empty glass" style="display:none">No cameras yet. Tap <b>Add camera</b> and paste your camera link.</div>
 
-<section class="panel" id="formPanel" style="display:none">
+<section class="panel glass" id="formPanel" style="display:none">
 <h2 id="formTitle">Add camera</h2>
 <label>Camera name</label><input id="fName" placeholder="e.g. Front Door">
 <label>Camera URL</label><input id="fUrl" placeholder="http://192.168.1.50:8080/video.mjpg" autocapitalize="off" autocorrect="off">
@@ -64,24 +89,48 @@ input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #2b3468
 <p>🔒 Privacy: camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</p>
 </section>
 
-<section class="panel">
-<h2>How to find your camera link</h2>
+</main>
+<div id="scrim"></div>
+<aside id="menu" class="glass" aria-label="Menu">
+<div class="menuTop"><h2>☰ Menu</h2><button id="menuClose" aria-label="Close menu">✕</button></div>
+<button class="menuBtn" id="menuAdd"><span>＋</span>Add camera</button>
+<button class="menuBtn" id="menuRefresh"><span>↻</span>Refresh all cameras</button>
+<button class="menuBtn" id="menuHow"><span>📖</span>Instructions</button>
+<h3 id="howTitle">📖 Instructions</h3>
+<ol>
+<li><b>Add a camera:</b> tap <b>Add camera</b>, type a name (like <i>Front Door</i>), paste the camera link, keep Type on <b>Auto-detect</b>, then tap <b>Save camera</b>.</li>
+<li><b>Watch:</b> cameras play in the grid. Green dot = live, yellow = loading, red = error. Tap a camera for the big view.</li>
+<li><b>Big view:</b> 🔊 sound (HLS only), 📸 <b>Save frame</b> saves a photo, ↻ reloads that camera, ← Back returns to the grid.</li>
+<li><b>Edit / move / delete:</b> use ⬆ ⬇ to reorder, ✏️ to edit name or link, 🗑 to delete. Delete the two DEMO cameras when your real cameras are added.</li>
+</ol>
+<h3>🔗 Camera link types</h3>
+<ul>
+<li><b>MJPEG</b> — live video stream, links often end in <code>.mjpg</code> or <code>.cgi</code>.</li>
+<li><b>HLS</b> — links end in <code>.m3u8</code>, plays with sound controls.</li>
+<li><b>Snapshot</b> — a <code>.jpg</code> photo link; SaiCams refreshes it every few seconds (set the refresh time in the form).</li>
+<li><b>Embed</b> — a camera web page shown inside the card. Some pages refuse to be embedded and may look blank.</li>
+</ul>
+<h3>🔎 How to find your camera link</h3>
 <ul>
 <li>Find the camera's IP address in your router app or camera app (often like <code>192.168.1.50</code>).</li>
 <li>Common MJPEG links: <code>http://CAMERA-IP:8080/video.mjpg</code>, <code>http://CAMERA-IP/cgi-bin/mjpg/video.cgi</code>, <code>http://CAMERA-IP:8080/?action=stream</code></li>
 <li>Snapshot link example: <code>http://CAMERA-IP/snapshot.jpg</code> — SaiCams refreshes it automatically.</li>
-<li>HLS links end in <code>.m3u8</code> and play with sound controls.</li>
 <li><b>RTSP</b> links (<code>rtsp://...</code>) cannot play directly in a browser. Turn on MJPEG or HLS in your camera/NVR settings, or use a converter on a home computer.</li>
-<li>⚠️ Never share camera links or passwords publicly. This page is public, but your links stay on your device. Best: use cameras on home Wi-Fi or through a VPN, and give cameras strong passwords.</li>
-<li>Note: if this page is opened over HTTPS, some browsers block plain <code>http://</code> camera links (mixed content). If a camera shows an error, try the camera's HTTPS link if it has one.</li>
+<li>⚠️ If this page is opened over HTTPS, some browsers block plain <code>http://</code> camera links (mixed content). If a camera shows a red error dot, try the camera's HTTPS link if it has one.</li>
 </ul>
-</section>
-</main>
+<h3>🔒 Privacy &amp; safety</h3>
+<ul>
+<li>Camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</li>
+<li>Never share camera links or passwords publicly. Best: use cameras on home Wi-Fi or through a VPN, and give cameras strong passwords.</li>
+</ul>
+<h3>ℹ️ About</h3>
+<p><b>SaiCams</b> — view your own home IP cameras in one live grid. Made for Sai. Add to Home Screen from Safari for the app icon.</p>
+</aside>
 
-<div id="big"><div class="bar"><button id="backBtn">← Back</button><b id="bigName"></b>
+<div id="big"><div class="bar glass"><button id="backBtn">← Back</button><b id="bigName"></b>
 <button id="muteBtn">🔇</button><button id="snapBtn">📸 Save frame</button><button id="bigRefresh">↻</button></div>
 <div id="bigView"></div></div>
-<div id="toast"></div>
+<div id="toast" class="glass"></div>
 
 <script>
 const KEY='saicams.cameras.v1';
@@ -133,7 +182,7 @@ function render(){
  const grid=document.getElementById('grid');grid.innerHTML='';
  document.getElementById('empty').style.display=cams.length?'none':'block';
  cams.forEach((cam,i)=>{
-  const card=document.createElement('div');card.className='card';
+  const card=document.createElement('div');card.className='card glass';
   const view=makeView(cam,false);view.title='Tap for big view';
   view.onclick=()=>openBig(cam);
   const meta=document.createElement('div');meta.className='meta';
@@ -195,5 +244,14 @@ document.getElementById('saveBtn').onclick=()=>{
  else cams.push(Object.assign({id:'c'+Date.now()},data));
  save();document.getElementById('formPanel').style.display='none';render();toast('Camera saved 📹');
 };
+const menuEl=document.getElementById('menu'),scrim=document.getElementById('scrim');
+function setMenu(open){menuEl.classList.toggle('open',open);scrim.classList.toggle('open',open)}
+document.getElementById('menuBtn').onclick=()=>setMenu(true);
+document.getElementById('menuClose').onclick=()=>setMenu(false);
+scrim.onclick=()=>setMenu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+document.getElementById('menuAdd').onclick=()=>{setMenu(false);openForm(null)};
+document.getElementById('menuRefresh').onclick=()=>{setMenu(false);render();toast('Refreshing cameras ↻')};
+document.getElementById('menuHow').onclick=()=>document.getElementById('howTitle').scrollIntoView({behavior:'smooth'});
 render();
 </script></body></html>
