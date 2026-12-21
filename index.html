@@ -107,6 +107,22 @@ pre code{background:none;border:0;padding:0;color:inherit}
 .toggleRow span{flex:1;font-size:14px;font-weight:600}
 #counts{font-size:12px;color:var(--muted);font-weight:700}
 button.recording{background:rgba(255,40,70,.75);color:#fff}
+#bravia{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;padding:14px;background:var(--scrim);backdrop-filter:blur(6px)}
+#bravia.open{display:block}
+.braviaWrap{max-width:540px;margin:0 auto;border-radius:30px;padding:20px}
+.braviaWrap h2{margin:2px 0 4px;font-size:22px}.braviaWrap h3{margin:18px 0 6px;font-size:15px}
+.braviaWrap p,.braviaWrap li{line-height:1.6;font-size:14px}
+.remote{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.rrow{display:flex;gap:10px}.rrow button{flex:1;padding:14px 8px;font-size:15px}
+.rcols{display:flex;gap:12px}.rcol{flex:1;display:flex;flex-direction:column;gap:10px}
+.rcol button{padding:14px 8px;font-size:15px}.rcol .cap{text-align:center;font-size:12px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto;width:100%}
+.dpad button{padding:16px 8px;font-size:17px}.dpad .spacer{visibility:hidden}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.numpad button{padding:13px 8px;font-size:16px}
+button.powerBtn{background:rgba(255,60,90,.5);color:#fff}
+#braviaStatus{font-weight:700}
+input[type=range]{padding:6px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .glass,button,#toast{background:rgba(22,28,64,.96)}}
 @media(max-width:520px){.grid.cols-auto{grid-template-columns:1fr}.grid.list .view{flex-basis:150px}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
@@ -147,6 +163,7 @@ button.recording{background:rgba(255,40,70,.75);color:#fff}
 <button class="menuBtn" id="menuRefresh"><span>↻</span>Refresh all cameras</button>
 <button class="menuBtn" id="menuHow"><span>📖</span>Instructions</button>
 <button class="menuBtn" id="menuRtsp"><span>📡</span>RTSP gateway setup</button>
+<button class="menuBtn" id="menuBravia"><span>📺</span>Bravia TV remote</button>
 <h3>🎨 Theme</h3>
 <div class="swatches" id="themeSwatches">
 <button class="swatch sw-aurora" data-theme="aurora">Liquid Glass Aurora<small>Colourful glass</small></button>
@@ -236,6 +253,19 @@ button.recording{background:rgba(255,40,70,.75);color:#fff}
 <li><b>Auto-refresh:</b> reload all cameras every 1, 5 or 15 minutes automatically.</li>
 <li><b>Keyboard:</b> <kbd>Esc</kbd> close menu/big view · <kbd>F</kbd> fullscreen in big view · <kbd>R</kbd> refresh all cameras.</li>
 </ul>
+<h3>📺 Sony Bravia TV remote</h3>
+<ol>
+<li>On the TV: <b>Settings → Network → Home Network → IP Control</b> (on some models: Settings → Network &amp; Internet → Local network → IP control).</li>
+<li>Set <b>Authentication</b> to <b>Normal and Pre-Shared Key</b>, then set a <b>Pre-Shared Key</b> (a password you choose).</li>
+<li>Turn on <b>Remote start</b> so the TV can wake from standby.</li>
+<li>Find the TV's IP address in TV Settings → Network, or your router app (like <code>192.168.1.60</code>). Tip: reserve/fix that IP in the router so it never changes.</li>
+<li>In SaiCams: ☰ Menu → <b>📺 Bravia TV remote</b>, enter the TV IP + your Pre-Shared Key, tap <b>Save TV</b>, then <b>Test connection</b>.</li>
+<li>TV and phone/computer must be on the <b>same home Wi-Fi</b>.</li>
+</ol>
+<ul>
+<li>🔒 The Pre-Shared Key is saved only in this browser on this device, like camera links. Never share it.</li>
+<li>⚠️ SaiCams is an HTTPS page and TVs only accept plain <code>http://</code> commands, so some browsers block them (mixed content). Some Bravia models also block browser calls (CORS). If buttons do nothing, that is likely why — opening SaiCams over plain http on your home network, or as a local file, may work where the HTTPS page cannot.</li>
+</ul>
 <h3>🔒 Privacy &amp; safety</h3>
 <ul>
 <li>Camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</li>
@@ -244,6 +274,47 @@ button.recording{background:rgba(255,40,70,.75);color:#fff}
 <h3>ℹ️ About</h3>
 <p><b>SaiCams</b> — view your own home IP cameras in one live grid. Made for Sai. Add to Home Screen from Safari for the app icon.</p>
 </aside>
+
+<div id="bravia" aria-label="Bravia TV remote"><div class="braviaWrap glass">
+<div class="menuTop"><h2>📺 Bravia TV remote</h2><button id="braviaClose" aria-label="Close TV remote">✕</button></div>
+<p>Control your Sony Bravia over home Wi-Fi. First-time setup is in ☰ Menu → Instructions → 📺 Sony Bravia TV remote.</p>
+<label>TV IP address</label><input id="tvIp" placeholder="e.g. 192.168.1.60" autocapitalize="off" autocorrect="off" inputmode="decimal">
+<label>Pre-Shared Key (set on the TV)</label><input id="tvPsk" type="password" placeholder="Your TV pre-shared key" autocapitalize="off" autocorrect="off">
+<div class="row"><button class="primary" id="tvSave">Save TV</button><button id="tvTest">Test connection</button><button id="tvClear">Clear</button></div>
+<p class="hint" id="braviaStatus"></p>
+<div class="remote">
+<div class="rrow"><button class="powerBtn" data-ircc="Power">⏻ Power</button><button id="tvPowerOn">Power On</button><button id="tvPowerOff">Power Off</button></div>
+<div class="rcols">
+<div class="rcol"><div class="cap">VOLUME</div><button data-ircc="VolumeUp">Vol ＋</button><button data-ircc="Mute">🔇 Mute</button><button data-ircc="VolumeDown">Vol －</button></div>
+<div class="rcol"><div class="cap">CHANNEL</div><button data-ircc="ChannelUp">CH ＋</button><button data-ircc="Input">⇄ Input</button><button data-ircc="ChannelDown">CH －</button></div>
+</div>
+<div class="dpad">
+<span class="spacer"></span><button data-ircc="Up" aria-label="Up">▲</button><span class="spacer"></span>
+<button data-ircc="Left" aria-label="Left">◀</button><button class="primary" data-ircc="Confirm">OK</button><button data-ircc="Right" aria-label="Right">▶</button>
+<span class="spacer"></span><button data-ircc="Down" aria-label="Down">▼</button><span class="spacer"></span>
+</div>
+<div class="rrow"><button data-ircc="Return">↩ Back</button><button data-ircc="Home">⌂ Home</button></div>
+<div class="rrow"><button data-ircc="Play">▶ Play</button><button data-ircc="Pause">⏸ Pause</button><button data-ircc="Stop">⏹ Stop</button></div>
+<h3>HDMI inputs</h3>
+<div class="rrow"><button data-hdmi="1">HDMI 1</button><button data-hdmi="2">HDMI 2</button><button data-hdmi="3">HDMI 3</button><button data-hdmi="4">HDMI 4</button></div>
+<h3>Set volume</h3>
+<div class="rrow" style="align-items:center"><input id="tvVol" type="range" min="0" max="100" value="20" style="flex:1"><b id="tvVolVal">20</b><button id="tvVolSet" style="flex:0 0 auto">Set</button></div>
+<h3>Number pad</h3>
+<div class="numpad">
+<button data-ircc="Num1">1</button><button data-ircc="Num2">2</button><button data-ircc="Num3">3</button>
+<button data-ircc="Num4">4</button><button data-ircc="Num5">5</button><button data-ircc="Num6">6</button>
+<button data-ircc="Num7">7</button><button data-ircc="Num8">8</button><button data-ircc="Num9">9</button>
+<span></span><button data-ircc="Num0">0</button><span></span>
+</div>
+</div>
+<h3>⚠️ Honest limits</h3>
+<ul>
+<li>TV and this device must be on the <b>same home Wi-Fi</b>. This cannot control the TV from outside home.</li>
+<li>SaiCams is HTTPS; TVs accept only plain <code>http://</code> commands. Some browsers block that (mixed content), and some Bravia models block browser calls (CORS). If Test fails but the IP/key are right, try opening SaiCams over plain http on your home network or as a local file.</li>
+<li>🔒 TV IP + Pre-Shared Key stay only in this browser (localStorage), never uploaded. Never share the key.</li>
+<li>Wake from standby needs <b>Remote start</b> on in TV settings; browsers cannot send Wake-on-LAN.</li>
+</ul>
+</div></div>
 
 <div id="big"><div class="bar glass"><button id="backBtn">← Back</button><b id="bigName"></b>
 <button id="muteBtn">🔇</button><button id="pipBtn">🖵 PiP</button><button id="recBtn">⏺ Record</button><button id="snapBtn">📸 Save frame</button><button id="bigRefresh">↻</button></div>
@@ -411,7 +482,7 @@ document.getElementById('menuClose').onclick=()=>setMenu(false);
 scrim.onclick=()=>setMenu(false);
 document.addEventListener('keydown',e=>{
  const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'');
- if(e.key==='Escape'){if(menuEl.classList.contains('open'))setMenu(false);else if(document.getElementById('big').classList.contains('open'))closeBig();return}
+ if(e.key==='Escape'){if(menuEl.classList.contains('open'))setMenu(false);else if(document.getElementById('bravia').classList.contains('open'))setBravia(false);else if(document.getElementById('big').classList.contains('open'))closeBig();return}
  if(typing)return;
  if((e.key==='f'||e.key==='F')&&document.getElementById('big').classList.contains('open')){
    const b=document.getElementById('big');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(b.requestFullscreen)b.requestFullscreen().catch(()=>toast('Fullscreen not allowed here'));}
@@ -518,6 +589,101 @@ document.getElementById('recBtn').onclick=()=>{
   toast('⏺ Recording… tap Stop to save');
  }catch(e){stopRecording(true);toast('Cannot record this camera (browser blocked it)')}
 };
+// --- Sony Bravia TV remote ---
+const BKEY='saicams.bravia';
+const IRCC={Power:'AAAAAQAAAAEAAAAVAw==',VolumeUp:'AAAAAQAAAAEAAAASAw==',VolumeDown:'AAAAAQAAAAEAAAATAw==',
+Mute:'AAAAAQAAAAEAAAAUAw==',ChannelUp:'AAAAAQAAAAEAAAAQAw==',ChannelDown:'AAAAAQAAAAEAAAARAw==',
+Up:'AAAAAQAAAAEAAAB0Aw==',Down:'AAAAAQAAAAEAAAB1Aw==',Left:'AAAAAQAAAAEAAAB2Aw==',Right:'AAAAAQAAAAEAAAB3Aw==',
+Confirm:'AAAAAQAAAAEAAABlAw==',Return:'AAAAAQAAAAEAAABjAw==',Home:'AAAAAQAAAAEAAABgAw==',Input:'AAAAAQAAAAEAAAAlAw==',
+Play:'AAAAAQAAAAEAAAAaAw==',Pause:'AAAAAQAAAAEAAAAZAw==',Stop:'AAAAAQAAAAEAAAAYAw==',
+Num0:'AAAAAQAAAAEAAAAJAw==',Num1:'AAAAAQAAAAEAAAAAAw==',Num2:'AAAAAQAAAAEAAAABAw==',Num3:'AAAAAQAAAAEAAAACAw==',
+Num4:'AAAAAQAAAAEAAAADAw==',Num5:'AAAAAQAAAAEAAAAEAw==',Num6:'AAAAAQAAAAEAAAAFAw==',Num7:'AAAAAQAAAAEAAAAGAw==',
+Num8:'AAAAAQAAAAEAAAAHAw==',Num9:'AAAAAQAAAAEAAAAIAw=='};
+let bravia={ip:'',psk:''};
+try{const v=JSON.parse(localStorage.getItem(BKEY));if(v)bravia={ip:String(v.ip||''),psk:String(v.psk||'')}}catch(e){}
+function setBravia(open){document.getElementById('bravia').classList.toggle('open',open);
+ if(open){document.getElementById('tvIp').value=bravia.ip;document.getElementById('tvPsk').value=bravia.psk;braviaStatus()}}
+function braviaStatus(msg){document.getElementById('braviaStatus').textContent=msg||(bravia.ip?'📺 TV saved: '+bravia.ip+' — tap Test connection to check it.':'No TV saved yet — enter the TV IP + Pre-Shared Key, then Save TV.')}
+function readBraviaInputs(){
+ const ip=document.getElementById('tvIp').value.trim().replace(/^https?:\/\//i,'').replace(/\/.*$/,'');
+ const psk=document.getElementById('tvPsk').value;
+ if(!/^[a-zA-Z0-9.-]+(:\d+)?$/.test(ip)){toast('Enter the TV IP first, like 192.168.1.60');return null}
+ if(!psk){toast('Enter the Pre-Shared Key set on the TV');return null}
+ bravia={ip,psk};localStorage.setItem(BKEY,JSON.stringify(bravia));return bravia;
+}
+async function braviaPost(path,body,contentType,extraHeaders){
+ const headers={'Content-Type':contentType,'X-Auth-PSK':bravia.psk};
+ Object.assign(headers,extraHeaders||{});
+ // Single attempt on purpose: if the browser blocks reading the reply (CORS)
+ // the command may still have reached the TV, so retrying could press it twice.
+ return fetch('http://'+bravia.ip+path,{method:'POST',headers,body});
+}
+function braviaFail(e){
+ braviaStatus('❌ Could not reach the TV. Check: same Wi-Fi, TV IP correct, IP Control + Pre-Shared Key on. Or the browser blocked the http:// call from this HTTPS page (mixed content/CORS) — see Honest limits below.');
+ toast('TV not reachable — see status in the remote 📺');
+}
+async function sendIrcc(name){
+ if(!readBraviaInputs())return;
+ const code=IRCC[name];if(!code)return;
+ const soap='<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>'+code+'</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>';
+ try{
+  const r=await braviaPost('/sony/IRCC',soap,'text/xml; charset=UTF-8',{SOAPACTION:'"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"'});
+  if(r.status===401||r.status===403){braviaStatus('❌ TV refused the Pre-Shared Key — check the key matches the one set on the TV.');toast('Wrong Pre-Shared Key');return}
+  if(!r.ok){braviaStatus('❌ TV answered with an error ('+r.status+') for '+name+'.');return}
+  braviaStatus('✅ Sent: '+name);
+ }catch(e){braviaFail(e)}
+}
+async function braviaRpc(service,method,params){
+ const r=await braviaPost('/sony/'+service,JSON.stringify({method,params:params||[],id:1,version:'1.0'}),'application/json; charset=UTF-8');
+ if(r.status===401||r.status===403)throw new Error('auth');
+ const j=await r.json().catch(()=>null);
+ if(j&&j.error)throw new Error('tv:'+JSON.stringify(j.error));
+ return j?j.result:null;
+}
+document.querySelectorAll('[data-ircc]').forEach(b=>b.onclick=()=>sendIrcc(b.dataset.ircc));
+document.querySelectorAll('[data-hdmi]').forEach(b=>b.onclick=async()=>{
+ if(!readBraviaInputs())return;
+ try{await braviaRpc('avContent','setPlayContent',[{uri:'extInput:hdmi?port='+b.dataset.hdmi}]);
+  braviaStatus('✅ Switched to HDMI '+b.dataset.hdmi);toast('HDMI '+b.dataset.hdmi+' 📺')}
+ catch(e){if(e.message==='auth'){braviaStatus('❌ TV refused the Pre-Shared Key.');toast('Wrong Pre-Shared Key')}else braviaFail(e)}
+});
+async function setTvPower(on){
+ if(!readBraviaInputs())return;
+ try{await braviaRpc('system','setPowerStatus',[{status:on}]);
+  braviaStatus(on?'✅ Power On sent':'✅ Power Off sent');toast(on?'TV on 📺':'TV off 📺')}
+ catch(e){if(e.message==='auth'){braviaStatus('❌ TV refused the Pre-Shared Key.');toast('Wrong Pre-Shared Key')}else braviaFail(e)}
+}
+document.getElementById('tvPowerOn').onclick=()=>setTvPower(true);
+document.getElementById('tvPowerOff').onclick=()=>setTvPower(false);
+document.getElementById('tvVol').addEventListener('input',e=>document.getElementById('tvVolVal').textContent=e.target.value);
+document.getElementById('tvVolSet').onclick=async()=>{
+ if(!readBraviaInputs())return;
+ const v=document.getElementById('tvVol').value;
+ try{await braviaRpc('audio','setAudioVolume',[{target:'speaker',volume:String(v)}]);
+  braviaStatus('✅ Volume set to '+v);toast('Volume '+v+' 🔊')}
+ catch(e){if(e.message==='auth'){braviaStatus('❌ TV refused the Pre-Shared Key.');toast('Wrong Pre-Shared Key')}else braviaFail(e)}
+};
+document.getElementById('tvSave').onclick=()=>{if(readBraviaInputs()){braviaStatus();toast('TV saved 📺')}};
+document.getElementById('tvClear').onclick=()=>{bravia={ip:'',psk:''};localStorage.removeItem(BKEY);
+ document.getElementById('tvIp').value='';document.getElementById('tvPsk').value='';braviaStatus();toast('TV cleared')};
+document.getElementById('tvTest').onclick=async()=>{
+ if(!readBraviaInputs())return;
+ braviaStatus('⏳ Testing connection to '+bravia.ip+'…');
+ try{
+  const res=await braviaRpc('system','getPowerStatus',[]);
+  const st=res&&res[0]&&res[0].status;
+  let extra='';
+  try{const inp=await braviaRpc('avContent','getCurrentExternalInputsStatus',[]);
+   if(inp&&inp[0]&&inp[0].length)extra=' Inputs: '+inp[0].map(i=>(i.title||i.uri)+(i.connection?' ✓':'')).join(', ')+'.'}catch(e2){}
+  braviaStatus('✅ Connected! TV is '+(st==='active'?'ON':st==='standby'?'in standby':'reachable ('+(st||'unknown')+')')+'.'+extra);
+  toast('Bravia connected 📺');
+ }catch(e){
+  if(e.message==='auth'){braviaStatus('❌ TV reached, but it refused the Pre-Shared Key — check the key matches the one set on the TV.');toast('Wrong Pre-Shared Key')}
+  else braviaFail(e);
+ }
+};
+document.getElementById('menuBravia').onclick=()=>{setMenu(false);setBravia(true)};
+document.getElementById('braviaClose').onclick=()=>setBravia(false);
 applyTheme();applyLayout();applyFavFirst();applyClock();applyAuto();if(wakeWanted)applyWake();
 gatewayStatus();
 render();
