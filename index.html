@@ -107,6 +107,12 @@ pre code{background:none;border:0;padding:0;color:inherit}
 .toggleRow span{flex:1;font-size:14px;font-weight:600}
 #counts{font-size:12px;color:var(--muted);font-weight:700}
 button.recording{background:rgba(255,40,70,.75);color:#fff}
+#home{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;padding:14px;background:var(--scrim);backdrop-filter:blur(6px)}
+#home.open{display:block}
+.stationRow,.deviceRow{display:flex;gap:9px;align-items:center;margin-top:9px}
+.stationRow button,.deviceRow button{flex:0 0 auto}
+.stationRow .nm,.deviceRow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.stationRow .nm small,.deviceRow .nm small{display:block;font-weight:600;color:var(--muted);white-space:normal}
 #bravia{position:fixed;inset:0;z-index:45;display:none;overflow-y:auto;padding:14px;background:var(--scrim);backdrop-filter:blur(6px)}
 #bravia.open{display:block}
 .braviaWrap{max-width:540px;margin:0 auto;border-radius:30px;padding:20px}
@@ -123,6 +129,14 @@ button.recording{background:rgba(255,40,70,.75);color:#fff}
 button.powerBtn{background:rgba(255,60,90,.5);color:#fff}
 #braviaStatus{font-weight:700}
 input[type=range]{padding:6px}
+.tabBar{display:flex;gap:8px;margin:16px 0 4px}
+.tabBar button{flex:1;padding:12px 6px}
+.tabBar button.on{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff}
+.appGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.appBtn{display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 8px;border-radius:20px;font-size:13px;line-height:1.3;word-break:break-word}
+.appBtn img{width:44px;height:44px;border-radius:11px;object-fit:cover}
+.moreGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:12px}
+.moreGrid button{padding:13px 8px;font-size:14px;word-break:break-word}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .glass,button,#toast{background:rgba(22,28,64,.96)}}
 @media(max-width:520px){.grid.cols-auto{grid-template-columns:1fr}.grid.list .view{flex-basis:150px}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
@@ -164,6 +178,7 @@ input[type=range]{padding:6px}
 <button class="menuBtn" id="menuHow"><span>📖</span>Instructions</button>
 <button class="menuBtn" id="menuRtsp"><span>📡</span>RTSP gateway setup</button>
 <button class="menuBtn" id="menuBravia"><span>📺</span>Bravia TV remote</button>
+<button class="menuBtn" id="menuHome"><span>🏠</span>Home Control (radio, HomePod, devices)</button>
 <h3>🎨 Theme</h3>
 <div class="swatches" id="themeSwatches">
 <button class="swatch sw-aurora" data-theme="aurora">Liquid Glass Aurora<small>Colourful glass</small></button>
@@ -261,10 +276,22 @@ input[type=range]{padding:6px}
 <li>Find the TV's IP address in TV Settings → Network, or your router app (like <code>192.168.1.60</code>). Tip: reserve/fix that IP in the router so it never changes.</li>
 <li>In SaiCams: ☰ Menu → <b>📺 Bravia TV remote</b>, enter the TV IP + your Pre-Shared Key, tap <b>Save TV</b>, then <b>Test connection</b>.</li>
 <li>TV and phone/computer must be on the <b>same home Wi-Fi</b>.</li>
+<li><b>Control everything A to Z:</b> the remote has three tabs — <b>🎛 Remote</b> (power, volume, D-pad, HDMI, numbers), <b>📱 Apps</b> (loads the app list straight from your TV; tap an app to launch it), and <b>🧩 More buttons</b> (tap <b>Load all buttons from TV</b> and SaiCams shows <i>every</i> button your exact TV model reports — Options, Guide, Subtitle, colour buttons and more — plus a box to send typed text to the TV search/keyboard).</li>
+<li>Some buttons and apps are <b>model-dependent</b>: SaiCams only shows what your TV itself reports, so if a button is missing, your model does not offer it over IP control. Sound/picture mode settings are not included because their commands differ a lot between models — use Options/Quick Settings on the remote tab instead.</li>
 </ol>
 <ul>
 <li>🔒 The Pre-Shared Key is saved only in this browser on this device, like camera links. Never share it.</li>
 <li>⚠️ SaiCams is an HTTPS page and TVs only accept plain <code>http://</code> commands, so some browsers block them (mixed content). Some Bravia models also block browser calls (CORS). If buttons do nothing, that is likely why — opening SaiCams over plain http on your home network, or as a local file, may work where the HTTPS page cannot.</li>
+</ul>
+<h3>🏠 Home Control — radio, HomePod &amp; devices</h3>
+<p>☰ Menu → <b>🏠 Home Control</b> turns SaiCams into a home hub:</p>
+<ul>
+<li><b>📻 Radio:</b> tap ▶ on a station, or search thousands of stations (Radio Browser). ⭐ saves favourites on this device.</li>
+<li><b>🔊 HomePod / AirPlay:</b> honest truth — no website can directly control a HomePod; Apple does not allow it. What SaiCams <i>can</i> do: play radio here, then tap <b>AirPlay</b> (Safari on iPhone/iPad/Mac, same Wi-Fi) and pick your HomePod, so the radio plays <i>on</i> the HomePod. For lights/scenes/thermostat, use Apple's <b>Home</b> app or ask Siri.</li>
+<li><b>📺 Bravia TV:</b> shortcut button opens the full TV remote.</li>
+<li><b>🔗 My devices:</b> add links to device web pages on your home network (router, printer, NAS, camera admin, smart-plug page). Tap to open. Saved only on this device.</li>
+<li><b>💡 Custom command buttons:</b> many smart plugs/lights/gadgets accept a simple web link to switch on/off (check the device manual/app for its local API link). Add that link as a button here and tap to send it. ⚠️ Same Wi-Fi only; this HTTPS page may block plain <code>http://</code> home-network links (mixed content), and some devices block browser calls (CORS) — if a button does nothing, that is likely why. Never expose device links to the internet, and never share links containing passwords.</li>
+<li><b>Smart lights (Hue etc.):</b> most need their own app/bridge account, which websites cannot log into for you. If your bridge offers local command links, add them as custom buttons above; otherwise use the light's own app or Apple Home.</li>
 </ul>
 <h3>🔒 Privacy &amp; safety</h3>
 <ul>
@@ -282,7 +309,12 @@ input[type=range]{padding:6px}
 <label>Pre-Shared Key (set on the TV)</label><input id="tvPsk" type="password" placeholder="Your TV pre-shared key" autocapitalize="off" autocorrect="off">
 <div class="row"><button class="primary" id="tvSave">Save TV</button><button id="tvTest">Test connection</button><button id="tvClear">Clear</button></div>
 <p class="hint" id="braviaStatus"></p>
-<div class="remote">
+<div class="tabBar" role="tablist">
+<button data-tab="tabRemote" class="on">🎛 Remote</button>
+<button data-tab="tabApps">📱 Apps</button>
+<button data-tab="tabMore">🧩 More buttons</button>
+</div>
+<div class="remote tabPanel" id="tabRemote">
 <div class="rrow"><button class="powerBtn" data-ircc="Power">⏻ Power</button><button id="tvPowerOn">Power On</button><button id="tvPowerOff">Power Off</button></div>
 <div class="rcols">
 <div class="rcol"><div class="cap">VOLUME</div><button data-ircc="VolumeUp">Vol ＋</button><button data-ircc="Mute">🔇 Mute</button><button data-ircc="VolumeDown">Vol －</button></div>
@@ -307,12 +339,85 @@ input[type=range]{padding:6px}
 <span></span><button data-ircc="Num0">0</button><span></span>
 </div>
 </div>
+<div class="tabPanel" id="tabApps" style="display:none">
+<h3>📱 TV apps</h3>
+<p>Loads the app list straight from your TV. Tap an app to launch it on the TV.</p>
+<div class="row"><button class="primary" id="tvLoadApps">↻ Load apps from TV</button></div>
+<p class="hint" id="appsStatus">No apps loaded yet.</p>
+<div class="appGrid" id="appGrid"></div>
+</div>
+<div class="tabPanel" id="tabMore" style="display:none">
+<h3>🧩 Every button, A to Z</h3>
+<p>Tap <b>Load all buttons from TV</b> — SaiCams asks your TV for its full remote-button list and shows every single one here, exactly as your model reports it.</p>
+<div class="row"><button class="primary" id="tvLoadButtons">↻ Load all buttons from TV</button></div>
+<p class="hint" id="moreStatus">No buttons loaded yet. Quick buttons below work right away:</p>
+<div class="moreGrid">
+<button data-ircc="Options">⚙️ Options</button>
+<button data-ircc="Rewind">⏪ Rewind</button>
+<button data-ircc="FastForward">⏩ Fast-forward</button>
+</div>
+<div class="moreGrid" id="moreGrid"></div>
+<h3>⌨️ Send text to TV</h3>
+<p>Type here and send it to the TV search box / on-screen keyboard (open search on the TV first).</p>
+<label>Text</label><input id="tvText" placeholder="e.g. cartoon movie" autocapitalize="off" autocorrect="off">
+<div class="row"><button class="primary" id="tvSendText">Send text to TV</button></div>
+</div>
 <h3>⚠️ Honest limits</h3>
 <ul>
 <li>TV and this device must be on the <b>same home Wi-Fi</b>. This cannot control the TV from outside home.</li>
 <li>SaiCams is HTTPS; TVs accept only plain <code>http://</code> commands. Some browsers block that (mixed content), and some Bravia models block browser calls (CORS). If Test fails but the IP/key are right, try opening SaiCams over plain http on your home network or as a local file.</li>
 <li>🔒 TV IP + Pre-Shared Key stay only in this browser (localStorage), never uploaded. Never share the key.</li>
 <li>Wake from standby needs <b>Remote start</b> on in TV settings; browsers cannot send Wake-on-LAN.</li>
+</ul>
+</div></div>
+
+
+<div id="home" aria-label="Home Control"><div class="braviaWrap glass">
+<div class="menuTop"><h2>🏠 Home Control</h2><button id="homeClose" aria-label="Close Home Control">✕</button></div>
+<p>Radio, HomePod via AirPlay, TV, your devices and custom command buttons — everything A to Z, as far as a browser honestly can.</p>
+<div class="rrow"><button id="homeBravia">📺 Bravia TV remote</button></div>
+
+<h3>📻 Radio</h3>
+<audio id="radioAudio" preload="none"></audio>
+<p class="hint" id="radioNow">Nothing playing. Tap ▶ on a station.</p>
+<div class="rrow" style="align-items:center">
+<button class="primary" id="radioPlayPause" style="flex:0 0 auto">▶ Play</button>
+<button id="radioStop" style="flex:0 0 auto">⏹ Stop</button>
+<input id="radioVol" type="range" min="0" max="100" value="80" style="flex:1" aria-label="Radio volume">
+</div>
+<div id="stationList"></div>
+<label>Search thousands of stations</label>
+<div class="rrow"><input id="radioSearch" placeholder="e.g. Tamil, BBC, jazz, Chennai" style="flex:1"><button class="primary" id="radioSearchBtn" style="flex:0 0 auto">Search</button></div>
+<p class="hint" id="radioSearchStatus"></p>
+<div id="searchResults"></div>
+
+<h3>🔊 HomePod / AirPlay</h3>
+<p>Honest truth: <b>no website can directly control a HomePod</b> — Apple does not allow it. But you can play SaiCams radio <i>on</i> your HomePod: start a station above, then tap AirPlay and choose the HomePod. Needs <b>Safari</b> on iPhone/iPad/Mac and the <b>same Wi-Fi</b> as the HomePod.</p>
+<div class="rrow"><button class="primary" id="airplayBtn">🔊 AirPlay to HomePod / TV</button></div>
+<p class="hint" id="airplayStatus"></p>
+<p>For lights, scenes and other HomeKit things, use Apple's <b>Home</b> app or ask Siri on the HomePod itself.</p>
+
+<h3>🔗 My devices</h3>
+<p>Add web pages of devices on your home network — router, printer, NAS, camera admin page, smart-plug page. Tap to open. Saved only on this device.</p>
+<div id="deviceList"></div>
+<label>Device name</label><input id="devName" placeholder="e.g. Router">
+<label>Device link</label><input id="devUrl" placeholder="http://192.168.1.1" autocapitalize="off" autocorrect="off">
+<div class="row"><button class="primary" id="devAdd">＋ Add device</button></div>
+
+<h3>💡 Custom command buttons</h3>
+<p>Many smart plugs, lights and gadgets switch on/off when you visit a special local link (check the manual/app for its local API). Add that link here as a button; tapping sends it.</p>
+<div id="cmdList"></div>
+<label>Button name</label><input id="cmdName" placeholder="e.g. Desk light ON">
+<label>Command link (sent when tapped)</label><input id="cmdUrl" placeholder="http://192.168.1.70/on" autocapitalize="off" autocorrect="off">
+<div class="row"><button class="primary" id="cmdAdd">＋ Add command button</button></div>
+<p class="hint" id="cmdStatus"></p>
+
+<h3>⚠️ Honest limits</h3>
+<ul>
+<li>HomePod: AirPlay playback only — no direct control from any website. Apple Home app / Siri does the rest.</li>
+<li>Devices &amp; command buttons: same home Wi-Fi only. This HTTPS page may block plain <code>http://</code> home links (mixed content), and some devices block browser calls (CORS). If a button does nothing, that is likely why — try the device's own app, or open SaiCams over plain http at home.</li>
+<li>🔒 Device/command links stay only in this browser (localStorage), never uploaded. Never share links with passwords, and never expose home devices to the internet.</li>
+<li>Radio streams come from the stations themselves; a station may be offline or region-blocked.</li>
 </ul>
 </div></div>
 
@@ -482,7 +587,7 @@ document.getElementById('menuClose').onclick=()=>setMenu(false);
 scrim.onclick=()=>setMenu(false);
 document.addEventListener('keydown',e=>{
  const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'');
- if(e.key==='Escape'){if(menuEl.classList.contains('open'))setMenu(false);else if(document.getElementById('bravia').classList.contains('open'))setBravia(false);else if(document.getElementById('big').classList.contains('open'))closeBig();return}
+ if(e.key==='Escape'){if(menuEl.classList.contains('open'))setMenu(false);else if(document.getElementById('home').classList.contains('open'))setHome(false);else if(document.getElementById('bravia').classList.contains('open'))setBravia(false);else if(document.getElementById('big').classList.contains('open'))closeBig();return}
  if(typing)return;
  if((e.key==='f'||e.key==='F')&&document.getElementById('big').classList.contains('open')){
    const b=document.getElementById('big');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(b.requestFullscreen)b.requestFullscreen().catch(()=>toast('Fullscreen not allowed here'));}
@@ -598,7 +703,8 @@ Confirm:'AAAAAQAAAAEAAABlAw==',Return:'AAAAAQAAAAEAAABjAw==',Home:'AAAAAQAAAAEAA
 Play:'AAAAAQAAAAEAAAAaAw==',Pause:'AAAAAQAAAAEAAAAZAw==',Stop:'AAAAAQAAAAEAAAAYAw==',
 Num0:'AAAAAQAAAAEAAAAJAw==',Num1:'AAAAAQAAAAEAAAAAAw==',Num2:'AAAAAQAAAAEAAAABAw==',Num3:'AAAAAQAAAAEAAAACAw==',
 Num4:'AAAAAQAAAAEAAAADAw==',Num5:'AAAAAQAAAAEAAAAEAw==',Num6:'AAAAAQAAAAEAAAAFAw==',Num7:'AAAAAQAAAAEAAAAGAw==',
-Num8:'AAAAAQAAAAEAAAAHAw==',Num9:'AAAAAQAAAAEAAAAIAw=='};
+Num8:'AAAAAQAAAAEAAAAHAw==',Num9:'AAAAAQAAAAEAAAAIAw==',
+Options:'AAAAAgAAAJcAAAA2Aw==',Rewind:'AAAAAgAAAJcAAAAbAw==',FastForward:'AAAAAgAAAJcAAAAcAw=='};
 let bravia={ip:'',psk:''};
 try{const v=JSON.parse(localStorage.getItem(BKEY));if(v)bravia={ip:String(v.ip||''),psk:String(v.psk||'')}}catch(e){}
 function setBravia(open){document.getElementById('bravia').classList.toggle('open',open);
@@ -684,6 +790,226 @@ document.getElementById('tvTest').onclick=async()=>{
 };
 document.getElementById('menuBravia').onclick=()=>{setMenu(false);setBravia(true)};
 document.getElementById('braviaClose').onclick=()=>setBravia(false);
+// --- Bravia tabs / apps / all-buttons / text ---
+let appsLoaded=false,buttonsLoaded=false;
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('.tabPanel').forEach(pn=>pn.style.display=pn.id===b.dataset.tab?'':'none');
+ if(b.dataset.tab==='tabApps'&&!appsLoaded&&bravia.ip)loadTvApps();
+ if(b.dataset.tab==='tabMore'&&!buttonsLoaded&&bravia.ip)loadTvButtons();
+});
+async function sendIrccCode(code,name){
+ if(!readBraviaInputs())return;
+ const soap='<?xml version="1.0" encoding="utf-8"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>'+code+'</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>';
+ try{
+  const r=await braviaPost('/sony/IRCC',soap,'text/xml; charset=UTF-8',{SOAPACTION:'"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC"'});
+  if(r.status===401||r.status===403){braviaStatus('❌ TV refused the Pre-Shared Key — check the key matches the one set on the TV.');toast('Wrong Pre-Shared Key');return}
+  if(!r.ok){braviaStatus('❌ TV answered with an error ('+r.status+') for '+name+'. This button may not work on your model.');return}
+  braviaStatus('✅ Sent: '+name);
+ }catch(e){braviaFail(e)}
+}
+function braviaAuthOrFail(e){
+ if(e&&e.message==='auth'){braviaStatus('❌ TV refused the Pre-Shared Key.');toast('Wrong Pre-Shared Key')}
+ else braviaFail(e);
+}
+async function loadTvApps(){
+ if(!readBraviaInputs())return;
+ const st=document.getElementById('appsStatus'),grid=document.getElementById('appGrid');
+ st.textContent='⏳ Asking TV for its app list…';
+ try{
+  const res=await braviaRpc('appControl','getApplicationList',[]);
+  let apps=[];
+  (function walk(x){if(Array.isArray(x))x.forEach(walk);else if(x&&x.title&&x.uri)apps.push(x)})(res);
+  grid.innerHTML='';
+  if(!apps.length){st.textContent='TV answered but sent no apps. Your model may not share its app list over IP control.';return}
+  apps.sort((a,b)=>String(a.title).localeCompare(String(b.title)));
+  apps.forEach(app=>{
+   const b=document.createElement('button');b.className='appBtn';
+   if(app.icon&&/^https?:\/\//i.test(app.icon)){const img=document.createElement('img');img.src=app.icon;img.alt='';img.onerror=()=>img.remove();b.appendChild(img)}
+   const t=document.createElement('span');t.textContent=app.title;b.appendChild(t);
+   b.onclick=async()=>{
+    if(!readBraviaInputs())return;
+    try{await braviaRpc('appControl','setActiveApp',[{uri:app.uri}]);
+     braviaStatus('✅ Launching '+app.title+' on TV 📺');toast('Launching '+app.title)}
+    catch(e){braviaAuthOrFail(e)}
+   };
+   grid.appendChild(b);
+  });
+  appsLoaded=true;
+  st.textContent='✅ '+apps.length+' apps loaded from your TV. Tap one to launch it.';
+ }catch(e){
+  st.textContent='❌ Could not load apps. Check same Wi-Fi, TV IP and Pre-Shared Key — or the browser blocked the http:// call from this HTTPS page (mixed content/CORS). See Honest limits below.';
+  braviaAuthOrFail(e);
+ }
+}
+document.getElementById('tvLoadApps').onclick=loadTvApps;
+async function loadTvButtons(){
+ if(!readBraviaInputs())return;
+ const st=document.getElementById('moreStatus'),grid=document.getElementById('moreGrid');
+ st.textContent='⏳ Asking TV for every remote button…';
+ try{
+  const res=await braviaRpc('system','getRemoteControllerInfo',[]);
+  let btns=[];
+  (function walk(x){if(Array.isArray(x))x.forEach(walk);else if(x&&x.name&&x.value)btns.push(x)})(res);
+  grid.innerHTML='';
+  if(!btns.length){st.textContent='TV answered but sent no button list. Your model may not share it over IP control.';return}
+  btns.forEach(btn=>{
+   const b=document.createElement('button');b.textContent=btn.name;
+   b.onclick=()=>sendIrccCode(btn.value,btn.name);
+   grid.appendChild(b);
+  });
+  buttonsLoaded=true;
+  st.textContent='✅ '+btns.length+' buttons loaded from your TV — every button it reports, A to Z. Tap any to press it.';
+ }catch(e){
+  st.textContent='❌ Could not load buttons. Check same Wi-Fi, TV IP and Pre-Shared Key — or the browser blocked the http:// call from this HTTPS page (mixed content/CORS). See Honest limits below.';
+  braviaAuthOrFail(e);
+ }
+}
+document.getElementById('tvLoadButtons').onclick=loadTvButtons;
+document.getElementById('tvSendText').onclick=async()=>{
+ if(!readBraviaInputs())return;
+ const text=document.getElementById('tvText').value;
+ if(!text){toast('Type some text first');return}
+ try{await braviaRpc('appControl','setTextForm',[{text}]);
+  braviaStatus('✅ Text sent to TV: '+text);toast('Text sent ⌨️')}
+ catch(e){braviaAuthOrFail(e)}
+};
+
+// --- Home Control: radio / AirPlay / devices / custom commands ---
+const STATIONS=[
+ {name:'SomaFM Groove Salad',desc:'Chill ambient beats',url:'https://ice1.somafm.com/groovesalad-128-mp3'},
+ {name:'SomaFM Lush',desc:'Mellow vocal chill',url:'https://ice1.somafm.com/lush-128-mp3'},
+ {name:'SomaFM Secret Agent',desc:'Spy-movie lounge',url:'https://ice1.somafm.com/secretagent-128-mp3'},
+ {name:'SomaFM Illinois Street Lounge',desc:'Retro bachelor-pad tunes',url:'https://ice1.somafm.com/illstreet-128-mp3'},
+ {name:'SomaFM Drone Zone',desc:'Deep ambient space',url:'https://ice1.somafm.com/dronezone-128-mp3'},
+ {name:'Radio Paradise',desc:'Eclectic mix, no ads',url:'https://stream.radioparadise.com/mp3-192'}
+];
+let radioFavs=[];try{radioFavs=JSON.parse(localStorage.getItem('saicams.radioFavs'))||[]}catch(e){}
+let devices=[];try{devices=JSON.parse(localStorage.getItem('saicams.devices'))||[]}catch(e){}
+let commands=[];try{commands=JSON.parse(localStorage.getItem('saicams.commands'))||[]}catch(e){}
+let nowStation=null;
+const radioAudio=document.getElementById('radioAudio');
+function setHome(open){document.getElementById('home').classList.toggle('open',open);if(open){renderStations();renderDevices();renderCommands();airplayHint()}}
+document.getElementById('menuHome').onclick=()=>{setMenu(false);setHome(true)};
+document.getElementById('homeClose').onclick=()=>setHome(false);
+document.getElementById('homeBravia').onclick=()=>{setHome(false);setBravia(true)};
+function isFav(u){return radioFavs.some(f=>f.url===u)}
+function stationRow(st,container){
+ const row=document.createElement('div');row.className='stationRow';
+ const play=document.createElement('button');play.textContent=(nowStation&&nowStation.url===st.url&&!radioAudio.paused)?'⏸':'▶';
+ play.title='Play / pause';play.onclick=()=>toggleStation(st);
+ const nm=document.createElement('div');nm.className='nm';nm.textContent=st.name;
+ if(st.desc){const sm=document.createElement('small');sm.textContent=st.desc;nm.appendChild(sm)}
+ const fav=document.createElement('button');fav.textContent=isFav(st.url)?'⭐':'☆';fav.title='Favourite';
+ fav.onclick=()=>{if(isFav(st.url))radioFavs=radioFavs.filter(f=>f.url!==st.url);else radioFavs.push({name:st.name,desc:st.desc||'',url:st.url});
+  localStorage.setItem('saicams.radioFavs',JSON.stringify(radioFavs));renderStations();toast(isFav(st.url)?'⭐ Favourited':'Removed favourite')};
+ row.appendChild(play);row.appendChild(nm);row.appendChild(fav);container.appendChild(row);
+}
+function renderStations(){
+ const list=document.getElementById('stationList');list.innerHTML='';
+ const favs=radioFavs.filter(f=>!STATIONS.some(s=>s.url===f.url));
+ favs.concat(STATIONS).forEach(st=>stationRow(st,list));
+}
+async function toggleStation(st){
+ if(nowStation&&nowStation.url===st.url){
+  if(radioAudio.paused){try{await radioAudio.play()}catch(e){radioFail(st)}}else radioAudio.pause();
+ }else{
+  nowStation=st;radioAudio.src=st.url;radioAudio.volume=document.getElementById('radioVol').value/100;
+  document.getElementById('radioNow').textContent='⏳ Loading '+st.name+'…';
+  try{await radioAudio.play()}catch(e){radioFail(st)}
+ }
+ updateRadioUi();renderStations();
+}
+function radioFail(st){document.getElementById('radioNow').textContent='❌ Could not play '+st.name+' — station may be offline or region-blocked. Try another.';toast('Station not playing 📻')}
+function updateRadioUi(){
+ const playing=nowStation&&!radioAudio.paused;
+ document.getElementById('radioPlayPause').textContent=playing?'⏸ Pause':'▶ Play';
+ if(nowStation)document.getElementById('radioNow').textContent=(playing?'▶ Now playing: ':'⏸ Paused: ')+nowStation.name;
+}
+radioAudio.addEventListener('playing',()=>{updateRadioUi();renderStations()});
+radioAudio.addEventListener('pause',()=>{updateRadioUi();renderStations()});
+radioAudio.addEventListener('error',()=>{if(nowStation)radioFail(nowStation)});
+document.getElementById('radioPlayPause').onclick=()=>{if(nowStation)toggleStation(nowStation);else toggleStation(STATIONS[0])};
+document.getElementById('radioStop').onclick=()=>{radioAudio.pause();radioAudio.removeAttribute('src');radioAudio.load();nowStation=null;
+ document.getElementById('radioNow').textContent='Stopped.';updateRadioUi();renderStations()};
+document.getElementById('radioVol').addEventListener('input',e=>radioAudio.volume=e.target.value/100);
+async function searchRadio(){
+ const q=document.getElementById('radioSearch').value.trim();
+ const st=document.getElementById('radioSearchStatus'),box=document.getElementById('searchResults');
+ if(!q){toast('Type a station name first');return}
+ st.textContent='⏳ Searching stations…';box.innerHTML='';
+ try{
+  const r=await fetch('https://de1.api.radio-browser.info/json/stations/search?name='+encodeURIComponent(q)+'&limit=20&hidebroken=true&order=clickcount&reverse=true');
+  const data=await r.json();
+  const seen=new Set();const results=[];
+  (data||[]).forEach(x=>{const u=x.url_resolved||x.url;if(u&&/^https?:\/\//i.test(u)&&!seen.has(u)){seen.add(u);
+   results.push({name:x.name||'Station',desc:[x.country,x.tags].filter(Boolean).join(' · ').slice(0,80),url:u})}});
+  if(!results.length){st.textContent='No stations found for “'+q+'”. Try another name.';return}
+  st.textContent='✅ '+results.length+' stations found. Tap ▶ to play, ☆ to favourite.';
+  results.forEach(x=>stationRow(x,box));
+ }catch(e){st.textContent='❌ Search failed — check internet and try again.'}
+}
+document.getElementById('radioSearchBtn').onclick=searchRadio;
+document.getElementById('radioSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchRadio()});
+function airplayHint(){
+ const ok=typeof radioAudio.webkitShowPlaybackTargetPicker==='function';
+ document.getElementById('airplayStatus').textContent=ok
+  ?'✅ AirPlay picker available in this browser. Start a station, tap the button, choose your HomePod.'
+  :'ℹ️ AirPlay picker not available in this browser — open SaiCams in Safari on iPhone/iPad/Mac (same Wi-Fi as HomePod).';
+}
+document.getElementById('airplayBtn').onclick=()=>{
+ if(typeof radioAudio.webkitShowPlaybackTargetPicker==='function'){
+  if(!nowStation){toast('Start a radio station first, then AirPlay 🔊')}
+  radioAudio.webkitShowPlaybackTargetPicker();
+ }else toast('Open SaiCams in Safari for AirPlay 🔊');
+};
+function validLink(u){return /^https?:\/\/\S+$/i.test(u)}
+function renderDevices(){
+ const box=document.getElementById('deviceList');box.innerHTML='';
+ if(!devices.length){box.innerHTML='<p class="hint">No devices yet. Add your router, printer or NAS page below.</p>';return}
+ devices.forEach((d,i)=>{
+  const row=document.createElement('div');row.className='deviceRow';
+  const open=document.createElement('button');open.className='primary';open.textContent='Open';
+  open.onclick=()=>window.open(d.url,'_blank','noopener');
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=d.name;
+  const sm=document.createElement('small');sm.textContent=d.url;nm.appendChild(sm);
+  const del=document.createElement('button');del.className='danger';del.textContent='🗑';
+  del.onclick=()=>{if(confirm('Delete '+d.name+'?')){devices.splice(i,1);localStorage.setItem('saicams.devices',JSON.stringify(devices));renderDevices()}};
+  row.appendChild(open);row.appendChild(nm);row.appendChild(del);box.appendChild(row);
+ });
+}
+document.getElementById('devAdd').onclick=()=>{
+ const name=document.getElementById('devName').value.trim(),url=document.getElementById('devUrl').value.trim();
+ if(!name||!validLink(url)){toast('Add a name and a link starting http:// or https://');return}
+ devices.push({name,url});localStorage.setItem('saicams.devices',JSON.stringify(devices));
+ document.getElementById('devName').value='';document.getElementById('devUrl').value='';
+ renderDevices();toast('Device added 🔗');
+};
+function renderCommands(){
+ const box=document.getElementById('cmdList');box.innerHTML='';
+ if(!commands.length){box.innerHTML='<p class="hint">No command buttons yet. Add a smart plug/light on/off link below.</p>';return}
+ commands.forEach((c,i)=>{
+  const row=document.createElement('div');row.className='deviceRow';
+  const send=document.createElement('button');send.className='primary';send.textContent='▶ Send';
+  send.onclick=async()=>{
+   document.getElementById('cmdStatus').textContent='⏳ Sending “'+c.name+'”…';
+   try{await fetch(c.url,{mode:'no-cors'});document.getElementById('cmdStatus').textContent='✅ Sent “'+c.name+'” (device reply cannot be read by the browser — check the device).';toast('Sent: '+c.name)}
+   catch(e){document.getElementById('cmdStatus').textContent='❌ Could not send “'+c.name+'”. Same Wi-Fi? This HTTPS page may block http:// home links (mixed content).';toast('Command blocked — see status')}
+  };
+  const nm=document.createElement('div');nm.className='nm';nm.textContent=c.name;
+  const sm=document.createElement('small');sm.textContent=c.url;nm.appendChild(sm);
+  const del=document.createElement('button');del.className='danger';del.textContent='🗑';
+  del.onclick=()=>{if(confirm('Delete '+c.name+'?')){commands.splice(i,1);localStorage.setItem('saicams.commands',JSON.stringify(commands));renderCommands()}};
+  row.appendChild(send);row.appendChild(nm);row.appendChild(del);box.appendChild(row);
+ });
+}
+document.getElementById('cmdAdd').onclick=()=>{
+ const name=document.getElementById('cmdName').value.trim(),url=document.getElementById('cmdUrl').value.trim();
+ if(!name||!validLink(url)){toast('Add a name and a command link starting http:// or https://');return}
+ commands.push({name,url});localStorage.setItem('saicams.commands',JSON.stringify(commands));
+ document.getElementById('cmdName').value='';document.getElementById('cmdUrl').value='';
+ renderCommands();toast('Command button added 💡');
+};
 applyTheme();applyLayout();applyFavFirst();applyClock();applyAuto();if(wakeWanted)applyWake();
 gatewayStatus();
 render();
