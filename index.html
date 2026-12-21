@@ -12,8 +12,12 @@
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-:root{--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.16);--stroke:rgba(255,255,255,.28);--shadow:0 18px 45px rgba(2,6,28,.45)}
-body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:#f4f6ff;min-height:100vh;background:#070b22;overflow-x:hidden}
+:root{--glass:rgba(255,255,255,.10);--glass2:rgba(255,255,255,.16);--stroke:rgba(255,255,255,.28);--shadow:0 18px 45px rgba(2,6,28,.45);--text:#f4f6ff;--muted:#dbe4ff;--bodybg:#070b22;--inputbg:rgba(8,12,36,.42);--codebg:rgba(5,8,26,.55);--code:#9fe3ff;--scrim:rgba(3,5,20,.45);--accent1:rgba(70,150,255,.85);--accent2:rgba(150,80,255,.85)}
+body[data-theme="midnight"]{--glass:rgba(120,160,255,.07);--glass2:rgba(120,160,255,.12);--stroke:rgba(140,175,255,.20);--text:#e8eeff;--muted:#9fb2dd;--bodybg:#02040c;--inputbg:rgba(4,8,24,.6);--accent1:rgba(40,90,200,.9);--accent2:rgba(20,40,120,.9)}
+body[data-theme="neon"]{--glass:rgba(255,0,200,.10);--glass2:rgba(0,240,255,.14);--stroke:rgba(255,80,220,.45);--text:#fff0fb;--muted:#ffc7f1;--bodybg:#12001f;--inputbg:rgba(30,0,50,.55);--code:#5ff5ff;--accent1:rgba(255,0,170,.9);--accent2:rgba(0,200,255,.9)}
+body[data-theme="sunset"]{--glass:rgba(255,180,120,.13);--glass2:rgba(255,120,160,.18);--stroke:rgba(255,200,160,.35);--text:#fff6ec;--muted:#ffd9bd;--bodybg:#2a0e24;--inputbg:rgba(60,18,40,.5);--code:#ffd28a;--accent1:rgba(255,130,60,.92);--accent2:rgba(255,60,130,.92)}
+body[data-theme="light"]{--glass:rgba(255,255,255,.55);--glass2:rgba(255,255,255,.68);--stroke:rgba(255,255,255,.85);--shadow:0 18px 45px rgba(90,110,180,.28);--text:#16203d;--muted:#43507a;--bodybg:#dfe9ff;--inputbg:rgba(255,255,255,.65);--codebg:rgba(30,50,110,.12);--code:#0b4f9e;--scrim:rgba(120,140,200,.35);--accent1:rgba(50,130,255,.92);--accent2:rgba(140,90,255,.92)}
+body{margin:0;font-family:-apple-system,system-ui,Segoe UI,Roboto,sans-serif;color:var(--text);min-height:100vh;background:var(--bodybg);overflow-x:hidden}
 body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:
  radial-gradient(42% 38% at 12% 8%,rgba(64,224,255,.55),transparent 65%),
  radial-gradient(40% 42% at 88% 12%,rgba(255,64,180,.48),transparent 65%),
@@ -21,12 +25,17 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-2;background:
  radial-gradient(38% 38% at 8% 92%,rgba(46,255,170,.38),transparent 65%),
  linear-gradient(150deg,#0a1030,#101a4d 45%,#1b0f3d);filter:saturate(1.25)}
 body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,8,26,.18),rgba(5,8,26,.55))}
+body[data-theme="midnight"]::before{background:radial-gradient(40% 35% at 15% 10%,rgba(40,80,200,.35),transparent 65%),radial-gradient(45% 40% at 85% 90%,rgba(20,40,140,.4),transparent 65%),linear-gradient(160deg,#02040c,#060d24 55%,#02040c)}
+body[data-theme="neon"]::before{background:radial-gradient(42% 38% at 12% 8%,rgba(0,240,255,.65),transparent 65%),radial-gradient(42% 42% at 88% 12%,rgba(255,0,190,.65),transparent 65%),radial-gradient(48% 45% at 78% 90%,rgba(140,0,255,.6),transparent 65%),linear-gradient(150deg,#12001f,#2a0045 50%,#001a33)}
+body[data-theme="sunset"]::before{background:radial-gradient(45% 40% at 15% 85%,rgba(255,140,40,.65),transparent 65%),radial-gradient(42% 40% at 85% 15%,rgba(255,70,140,.55),transparent 65%),radial-gradient(40% 38% at 80% 90%,rgba(150,60,200,.5),transparent 65%),linear-gradient(165deg,#3d1030,#7a2340 45%,#c7512f)}
+body[data-theme="light"]::before{background:radial-gradient(42% 38% at 12% 8%,rgba(120,200,255,.75),transparent 65%),radial-gradient(40% 42% at 88% 12%,rgba(255,170,220,.7),transparent 65%),radial-gradient(48% 45% at 78% 88%,rgba(170,160,255,.7),transparent 65%),linear-gradient(150deg,#eaf2ff,#d7e6ff 45%,#ffe9f4)}
+body[data-theme="light"]::after{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(200,215,255,.28))}
 .glass{background:var(--glass);border:1px solid var(--stroke);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7)}
 header{position:sticky;top:10px;z-index:15;margin:10px 12px 0;border-radius:26px;padding:13px 16px;display:flex;align-items:center;gap:10px}
-header h1{font-size:20px;margin:0;flex:1;text-shadow:0 1px 12px rgba(0,0,0,.35)} header .sub{font-size:12px;color:#dbe4ff;opacity:.9}
-button{border:1px solid var(--stroke);border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer;color:#fff;font-size:14px;background:var(--glass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(2,6,28,.35);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);transition:transform .18s,background .18s,box-shadow .18s}
+header h1{font-size:20px;margin:0;flex:1;text-shadow:0 1px 12px rgba(0,0,0,.35)} header .sub{font-size:12px;color:var(--muted);opacity:.9}
+button{border:1px solid var(--stroke);border-radius:999px;padding:10px 15px;font-weight:700;cursor:pointer;color:var(--text);font-size:14px;background:var(--glass2);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(2,6,28,.35);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);transition:transform .18s,background .18s,box-shadow .18s}
 button:hover{background:rgba(255,255,255,.26);transform:translateY(-1px)} button:active{transform:scale(.96)}
-button.primary{background:linear-gradient(135deg,rgba(70,150,255,.85),rgba(150,80,255,.85))}
+button.primary{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff}
 button.danger{background:rgba(255,70,110,.32);color:#ffd7df}
 main{padding:16px 14px 34px;max-width:1200px;margin:auto}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
@@ -39,13 +48,13 @@ main{padding:16px 14px 34px;max-width:1200px;margin:auto}
 .badge{position:absolute;top:8px;right:8px;background:rgba(10,14,40,.45);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em}
 .meta{padding:11px 6px 4px;display:flex;align-items:center;gap:7px}
 .meta b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta small{color:#cfd9ff;display:block;font-weight:600;opacity:.85}
+.meta small{color:var(--muted);display:block;font-weight:600;opacity:.85}
 .iconbtn{padding:8px 10px}
 .panel{border-radius:26px;padding:18px;margin:16px 0}
-.panel h2{margin:0 0 10px;font-size:17px}.panel p,.panel li{color:#eef2ff;line-height:1.6;font-size:14px}
-code{background:rgba(5,8,26,.55);border:1px solid rgba(255,255,255,.16);padding:2px 7px;border-radius:8px;color:#9fe3ff;word-break:break-all}
-label{display:block;font-size:13px;color:#dbe4ff;margin:11px 0 5px;font-weight:600}
-input,select{width:100%;padding:13px;border-radius:16px;border:1px solid var(--stroke);background:rgba(8,12,36,.42);color:#fff;font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.panel h2{margin:0 0 10px;font-size:17px}.panel p,.panel li{color:var(--text);line-height:1.6;font-size:14px}
+code{background:var(--codebg);border:1px solid var(--stroke);padding:2px 7px;border-radius:8px;color:var(--code);word-break:break-all}
+label{display:block;font-size:13px;color:var(--muted);margin:11px 0 5px;font-weight:600}
+input,select{width:100%;padding:13px;border-radius:16px;border:1px solid var(--stroke);background:var(--inputbg);color:var(--text);font-size:15px;box-shadow:inset 0 1px 0 rgba(255,255,255,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:1px}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
 #big{position:fixed;inset:0;background:#05070f;z-index:40;display:none;flex-direction:column}
@@ -55,31 +64,66 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 #bigView{flex:1;position:relative;min-height:0}
 #bigView img,#bigView video,#bigView iframe{width:100%;height:100%;object-fit:contain;border:0}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:11px 18px;border-radius:999px;display:none;z-index:60;font-weight:700;max-width:92vw;text-align:center}
-.empty{text-align:center;color:#e6ecff;padding:38px 16px;border-radius:26px}
-#scrim{position:fixed;inset:0;background:rgba(3,5,20,.45);backdrop-filter:blur(4px);z-index:48;opacity:0;pointer-events:none;transition:opacity .25s}
+.empty{text-align:center;color:var(--text);padding:38px 16px;border-radius:26px}
+#scrim{position:fixed;inset:0;background:var(--scrim);backdrop-filter:blur(4px);z-index:48;opacity:0;pointer-events:none;transition:opacity .25s}
 #scrim.open{opacity:1;pointer-events:auto}
 #menu{position:fixed;top:10px;right:10px;bottom:10px;width:min(430px,calc(100vw - 20px));z-index:50;border-radius:30px;padding:20px;overflow-y:auto;transform:translateX(calc(100% + 24px));transition:transform .32s cubic-bezier(.32,.72,.24,1)}
 #menu.open{transform:none}
 #menu h2{margin:2px 0 4px;font-size:22px}#menu h3{margin:20px 0 6px;font-size:15px}
-#menu p,#menu li{color:#eef2ff;line-height:1.62;font-size:14px}
+#menu p,#menu li{color:var(--text);line-height:1.62;font-size:14px}
 #menu ul,#menu ol{padding-left:20px;margin:6px 0}
 .menuTop{display:flex;align-items:center;gap:10px}.menuTop h2{flex:1}
 .menuBtn{display:flex;width:100%;text-align:left;align-items:center;gap:11px;margin-top:10px;padding:14px 16px;border-radius:20px;font-size:15px}
 .menuBtn span{font-size:19px}
 .setup{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px;background:linear-gradient(150deg,rgba(20,28,80,.9),rgba(60,20,90,.9));color:#eef2ff}
 .setup .big-ico{font-size:34px}.setup p{margin:0;font-size:13px;line-height:1.55;max-width:420px}
-pre{background:rgba(5,8,26,.6);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;color:#9fe3ff}
+pre{background:var(--codebg);border:1px solid var(--stroke);border-radius:14px;padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;color:var(--code)}
 pre code{background:none;border:0;padding:0;color:inherit}
-.hint{font-size:12.5px;color:#cfd9ff;line-height:1.55;margin:6px 0 0}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.55;margin:6px 0 0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-radius:24px;padding:11px 13px;margin-bottom:16px}
+.toolbar input{flex:1;min-width:150px;width:auto}
+.toolbar select{width:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 12px;font-size:13px}
+.seg button.on{background:linear-gradient(135deg,var(--accent1),var(--accent2));color:#fff}
+.grid.cols1{grid-template-columns:1fr}.grid.cols2{grid-template-columns:repeat(2,1fr)}.grid.cols3{grid-template-columns:repeat(3,1fr)}
+.grid.list{grid-template-columns:1fr}
+.grid.list .card{display:flex;gap:8px;align-items:center}
+.grid.list .view{flex:0 0 230px}
+.grid.list .meta{flex:1;flex-wrap:wrap}
+.clockOverlay{position:absolute;bottom:9px;left:10px;background:rgba(5,8,26,.55);color:#fff;border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;pointer-events:none}
+#bigClock{position:absolute;top:12px;left:14px;z-index:2}
+.favBtn.on{background:rgba(255,200,40,.45)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-top:10px}
+.swatch{border-radius:18px;padding:12px 10px;text-align:left;color:#fff;font-size:13px;line-height:1.35}
+.swatch small{display:block;font-weight:600;opacity:.9}
+.swatch.on{outline:3px solid #fff;outline-offset:2px}
+.sw-aurora{background:linear-gradient(135deg,#1b6fd1,#8a3ffc 55%,#ff40b4)}
+.sw-midnight{background:linear-gradient(135deg,#02040c,#12306e)}
+.sw-neon{background:linear-gradient(135deg,#ff00be,#5b00c8 55%,#00c8ff)}
+.sw-sunset{background:linear-gradient(135deg,#ff8c28,#ff3c82 60%,#7a2340)}
+.sw-light{background:linear-gradient(135deg,#eaf2ff,#ffc7e8);color:#16203d}
+.toggleRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.toggleRow span{flex:1;font-size:14px;font-weight:600}
+#counts{font-size:12px;color:var(--muted);font-weight:700}
+button.recording{background:rgba(255,40,70,.75);color:#fff}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .glass,button,#toast{background:rgba(22,28,64,.96)}}
-@media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
+@media(max-width:520px){.grid.cols-auto{grid-template-columns:1fr}.grid.list .view{flex-basis:150px}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
 </style></head><body>
-<header class="glass"><div style="font-size:26px">📹</div><div style="flex:1"><h1>SaiCams</h1><div class="sub">My home cameras · links stay on this device</div></div>
+<header class="glass"><div style="font-size:26px">📹</div><div style="flex:1"><h1>SaiCams</h1><div class="sub">My home cameras · links stay on this device</div><div id="counts"></div></div>
 <button id="refreshAll">↻ Refresh</button><button class="primary" id="addBtn">＋ Add camera</button><button id="menuBtn" aria-label="Open menu">☰ Menu</button></header>
 <main>
-<div id="grid" class="grid"></div>
+<div class="toolbar glass">
+<input id="search" type="search" placeholder="🔎 Search cameras by name" aria-label="Search cameras">
+<div class="seg" id="layoutSeg" aria-label="Layout">
+<button data-layout="auto">Auto</button><button data-layout="1">1</button><button data-layout="2">2</button><button data-layout="3">3</button><button data-layout="list">☰ List</button>
+</div>
+<button id="favFirstBtn" aria-pressed="false">⭐ Favourites first</button>
+</div>
+<div id="grid" class="grid cols-auto"></div>
 <div id="empty" class="empty glass" style="display:none">No cameras yet. Tap <b>Add camera</b> and paste your camera link.</div>
+<div id="noMatch" class="empty glass" style="display:none">No cameras match your search.</div>
 
 <section class="panel glass" id="formPanel" style="display:none">
 <h2 id="formTitle">Add camera</h2>
@@ -103,6 +147,20 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <button class="menuBtn" id="menuRefresh"><span>↻</span>Refresh all cameras</button>
 <button class="menuBtn" id="menuHow"><span>📖</span>Instructions</button>
 <button class="menuBtn" id="menuRtsp"><span>📡</span>RTSP gateway setup</button>
+<h3>🎨 Theme</h3>
+<div class="swatches" id="themeSwatches">
+<button class="swatch sw-aurora" data-theme="aurora">Liquid Glass Aurora<small>Colourful glass</small></button>
+<button class="swatch sw-midnight" data-theme="midnight">Midnight<small>Deep black-blue</small></button>
+<button class="swatch sw-neon" data-theme="neon">Neon City<small>Magenta &amp; cyan</small></button>
+<button class="swatch sw-sunset" data-theme="sunset">Sunset<small>Warm orange-pink</small></button>
+<button class="swatch sw-light" data-theme="light">Light Frost<small>Light glass</small></button>
+</div>
+<h3>⚙️ View settings</h3>
+<div class="toggleRow"><span>⭐ Favourites first</span><button id="favFirstMenu">Off</button></div>
+<div class="toggleRow"><span>🕐 Clock &amp; date overlay</span><button id="clockToggle">Off</button></div>
+<div class="toggleRow"><span>💡 Keep screen awake</span><button id="wakeToggle">Off</button></div>
+<label>Auto-refresh all cameras</label>
+<select id="autoRefresh"><option value="0">Off</option><option value="1">Every 1 minute</option><option value="5">Every 5 minutes</option><option value="15">Every 15 minutes</option></select>
 <h3 id="gatewayTitle">📡 RTSP gateway</h3>
 <p>Browsers cannot play <code>rtsp://</code> links directly. A small free <b>gateway</b> program on a home computer, Raspberry Pi or NAS converts RTSP to HLS so SaiCams can play it. Set it up once (instructions below), then paste its address here.</p>
 <label>Gateway type</label><select id="gType">
@@ -166,6 +224,18 @@ pre code{background:none;border:0;padding:0;color:inherit}
 <li>⚠️ This page is HTTPS, so some browsers block plain <code>http://</code> gateway/camera addresses on your home network (mixed content). If an RTSP camera shows a red error dot, that may be why — the gateway itself may still be working.</li>
 <li>RTSP links often look like <code>rtsp://user:password@192.168.1.50:554/stream1</code> — check your camera/NVR manual or app for the exact path.</li>
 </ul>
+<h3>🎨 Themes &amp; extra features</h3>
+<ul>
+<li><b>Themes:</b> ☰ Menu → 🎨 Theme — Liquid Glass Aurora, Midnight, Neon City, Sunset or Light Frost. Tap a swatch; it applies instantly and is remembered on this device.</li>
+<li><b>Layout:</b> use the Auto / 1 / 2 / 3 / ☰ List buttons above the grid to change how many cameras fit per row.</li>
+<li><b>Search:</b> type in the search box to filter cameras by name.</li>
+<li><b>Favourites:</b> tap ☆ on a camera to favourite it; turn on <b>⭐ Favourites first</b> to pin favourites to the top.</li>
+<li><b>Big view extras:</b> 🖵 <b>PiP</b> pops the video into a floating window (HLS/RTSP video, where the browser supports it); ⏺ <b>Record</b> saves a video clip (.webm) — tap again to stop and download. Some cameras block recording; SaiCams will tell you if so.</li>
+<li><b>Clock overlay:</b> Menu → ⚙️ View settings → 🕐 shows the time and date on every camera.</li>
+<li><b>Keep screen awake:</b> stops the screen sleeping while you watch (where supported).</li>
+<li><b>Auto-refresh:</b> reload all cameras every 1, 5 or 15 minutes automatically.</li>
+<li><b>Keyboard:</b> <kbd>Esc</kbd> close menu/big view · <kbd>F</kbd> fullscreen in big view · <kbd>R</kbd> refresh all cameras.</li>
+</ul>
 <h3>🔒 Privacy &amp; safety</h3>
 <ul>
 <li>Camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</li>
@@ -176,7 +246,7 @@ pre code{background:none;border:0;padding:0;color:inherit}
 </aside>
 
 <div id="big"><div class="bar glass"><button id="backBtn">← Back</button><b id="bigName"></b>
-<button id="muteBtn">🔇</button><button id="snapBtn">📸 Save frame</button><button id="bigRefresh">↻</button></div>
+<button id="muteBtn">🔇</button><button id="pipBtn">🖵 PiP</button><button id="recBtn">⏺ Record</button><button id="snapBtn">📸 Save frame</button><button id="bigRefresh">↻</button></div>
 <div id="bigView"></div></div>
 <div id="toast" class="glass"></div>
 
@@ -188,6 +258,22 @@ const DEMOS=[
 ];
 let cams=load(), editingId=null, timers=[], hlsList=[], bigCam=null;
 let gateway=loadGateway();
+const THEMES=['aurora','midnight','neon','sunset','light'];
+let theme=localStorage.getItem('saicams.theme');if(!THEMES.includes(theme))theme='aurora';
+let layout=localStorage.getItem('saicams.layout')||'auto';
+let favFirst=localStorage.getItem('saicams.favFirst')==='1';
+let showClock=localStorage.getItem('saicams.clock')==='1';
+let autoMins=parseInt(localStorage.getItem('saicams.autoRefresh'))||0;
+let searchQ='', wakeLock=null, wakeWanted=localStorage.getItem('saicams.wake')==='1', autoTimer=null;
+function applyTheme(){document.body.dataset.theme=theme;localStorage.setItem('saicams.theme',theme);
+ document.querySelectorAll('#themeSwatches .swatch').forEach(b=>b.classList.toggle('on',b.dataset.theme===theme));
+ const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content={aurora:'#0b1026',midnight:'#02040c',neon:'#1a0033',sunset:'#3d1030',light:'#dfe9ff'}[theme];}
+function clockText(){const d=new Date();return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · '+d.toLocaleDateString([],{day:'numeric',month:'short',year:'numeric'})}
+function tickClocks(){document.querySelectorAll('.clockOverlay').forEach(e=>e.textContent=clockText())}
+setInterval(tickClocks,1000);
+function updateCounts(){const live=document.querySelectorAll('#grid .dot.live').length;
+ document.getElementById('counts').textContent=cams.length+' camera'+(cams.length===1?'':'s')+' · '+live+' live';}
+setInterval(updateCounts,2000);
 function loadGateway(){try{const v=JSON.parse(localStorage.getItem(GKEY));if(v&&v.base)return{type:v.type==='mediamtx'?'mediamtx':'go2rtc',base:String(v.base).replace(/\/+$/,'')}}catch(e){}return{type:'go2rtc',base:''}}
 function slug(s){return String(s||'camera').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'camera'}
 function rtspPlaybackUrl(cam){
@@ -238,14 +324,19 @@ function makeView(cam,big){
    el.onload=()=>dot.className='dot live';
  }
  wrap.appendChild(el);wrap.appendChild(dot);
+ if(showClock){const co=document.createElement('span');co.className='clockOverlay';if(big)co.id='bigClock';co.textContent=clockText();wrap.appendChild(co)}
  if(cam.demo){const b=document.createElement('span');b.className='badge';b.textContent='DEMO';wrap.appendChild(b)}
  wrap._el=el;wrap._type=type;return wrap;
 }
 function render(){
  clearMedia();
  const grid=document.getElementById('grid');grid.innerHTML='';
+ grid.className='grid '+(layout==='list'?'list':'cols-'+layout);
+ let list=cams.filter(c=>c.name.toLowerCase().includes(searchQ));
+ if(favFirst)list=list.slice().sort((a,b)=>(b.fav?1:0)-(a.fav?1:0));
  document.getElementById('empty').style.display=cams.length?'none':'block';
- cams.forEach((cam,i)=>{
+ document.getElementById('noMatch').style.display=(cams.length&&!list.length)?'block':'none';
+ list.forEach(cam=>{const i=cams.indexOf(cam);
   const card=document.createElement('div');card.className='card glass';
   const view=makeView(cam,false);view.title='Tap for big view';
   view.onclick=()=>openBig(cam);
@@ -253,12 +344,15 @@ function render(){
   meta.innerHTML='<b></b>';meta.querySelector('b').textContent=cam.name;
   const small=document.createElement('small');small.textContent=detect(cam.url,cam.type).toUpperCase();meta.querySelector('b').appendChild(small);
   const mk=(t,fn,cls)=>{const b=document.createElement('button');b.className='iconbtn '+(cls||'');b.textContent=t;b.onclick=fn;return b};
+  const favB=mk(cam.fav?'⭐':'☆',()=>{cam.fav=!cam.fav;save();render();toast(cam.fav?'⭐ Favourited '+cam.name:'Removed favourite')},'favBtn'+(cam.fav?' on':''));
+  favB.title='Favourite';meta.appendChild(favB);
   meta.appendChild(mk('⬆',()=>{if(i>0){[cams[i-1],cams[i]]=[cams[i],cams[i-1]];save();render()}}));
   meta.appendChild(mk('⬇',()=>{if(i<cams.length-1){[cams[i+1],cams[i]]=[cams[i],cams[i+1]];save();render()}}));
   meta.appendChild(mk('✏️',()=>openForm(cam)));
   meta.appendChild(mk('🗑',()=>{if(confirm('Delete '+cam.name+'?')){cams=cams.filter(c=>c.id!==cam.id);save();render();toast('Camera deleted')} },'danger'));
   card.appendChild(view);card.appendChild(meta);grid.appendChild(card);
  });
+ updateCounts();
 }
 function openBig(cam){
  bigCam=cam;document.getElementById('bigName').textContent=cam.name;
@@ -267,7 +361,7 @@ function openBig(cam){
  document.getElementById('big').classList.add('open');
  document.getElementById('muteBtn').textContent='🔇';
 }
-function closeBig(){document.getElementById('big').classList.remove('open');document.getElementById('bigView').innerHTML='';bigCam=null;render()}
+function closeBig(){stopRecording(true);document.getElementById('big').classList.remove('open');document.getElementById('bigView').innerHTML='';bigCam=null;render()}
 document.getElementById('backBtn').onclick=closeBig;
 document.getElementById('bigRefresh').onclick=()=>{if(bigCam)openBig(bigCam)};
 document.getElementById('muteBtn').onclick=e=>{
@@ -315,7 +409,14 @@ function setMenu(open){menuEl.classList.toggle('open',open);scrim.classList.togg
 document.getElementById('menuBtn').onclick=()=>setMenu(true);
 document.getElementById('menuClose').onclick=()=>setMenu(false);
 scrim.onclick=()=>setMenu(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+document.addEventListener('keydown',e=>{
+ const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement&&document.activeElement.tagName||'');
+ if(e.key==='Escape'){if(menuEl.classList.contains('open'))setMenu(false);else if(document.getElementById('big').classList.contains('open'))closeBig();return}
+ if(typing)return;
+ if((e.key==='f'||e.key==='F')&&document.getElementById('big').classList.contains('open')){
+   const b=document.getElementById('big');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(b.requestFullscreen)b.requestFullscreen().catch(()=>toast('Fullscreen not allowed here'));}
+ if(e.key==='r'||e.key==='R'){render();toast('Refreshing cameras ↻')}
+});
 document.getElementById('menuAdd').onclick=()=>{setMenu(false);openForm(null)};
 document.getElementById('menuRefresh').onclick=()=>{setMenu(false);render();toast('Refreshing cameras ↻')};
 document.getElementById('menuHow').onclick=()=>document.getElementById('howTitle').scrollIntoView({behavior:'smooth'});
@@ -343,6 +444,81 @@ document.getElementById('gClear').onclick=()=>{
  gateway={type:'go2rtc',base:''};localStorage.removeItem(GKEY);
  gatewayStatus();render();toast('Gateway cleared');
 };
+// --- themes & settings wiring ---
+document.querySelectorAll('#themeSwatches .swatch').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;applyTheme();toast('🎨 Theme: '+b.textContent.trim().split('\n')[0])});
+function applyLayout(){document.querySelectorAll('#layoutSeg button').forEach(b=>b.classList.toggle('on',b.dataset.layout===layout));localStorage.setItem('saicams.layout',layout)}
+document.querySelectorAll('#layoutSeg button').forEach(b=>b.onclick=()=>{layout=b.dataset.layout;applyLayout();render()});
+function applyFavFirst(){localStorage.setItem('saicams.favFirst',favFirst?'1':'0');
+ const fb=document.getElementById('favFirstBtn');fb.classList.toggle('on',favFirst);fb.setAttribute('aria-pressed',favFirst);
+ fb.style.background=favFirst?'linear-gradient(135deg,var(--accent1),var(--accent2))':'';
+ document.getElementById('favFirstMenu').textContent=favFirst?'On':'Off';}
+document.getElementById('favFirstBtn').onclick=()=>{favFirst=!favFirst;applyFavFirst();render()};
+document.getElementById('favFirstMenu').onclick=()=>{favFirst=!favFirst;applyFavFirst();render()};
+let searchTimer=null;
+document.getElementById('search').addEventListener('input',e=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{searchQ=e.target.value.trim().toLowerCase();render()},300)});
+function applyClock(){localStorage.setItem('saicams.clock',showClock?'1':'0');document.getElementById('clockToggle').textContent=showClock?'On':'Off'}
+document.getElementById('clockToggle').onclick=()=>{showClock=!showClock;applyClock();render();if(bigCam)openBig(bigCam)};
+async function applyWake(){
+ document.getElementById('wakeToggle').textContent=wakeWanted?'On':'Off';
+ localStorage.setItem('saicams.wake',wakeWanted?'1':'0');
+ try{
+  if(wakeWanted&&'wakeLock' in navigator){wakeLock=await navigator.wakeLock.request('screen')}
+  else if(wakeLock){await wakeLock.release();wakeLock=null}
+ }catch(e){if(wakeWanted)toast('Keep-awake not allowed here')}
+ if(wakeWanted&&!('wakeLock' in navigator))toast('Keep screen awake not supported in this browser');
+}
+document.getElementById('wakeToggle').onclick=()=>{wakeWanted=!wakeWanted;applyWake();toast(wakeWanted?'💡 Screen will stay awake':'Screen awake off')};
+document.addEventListener('visibilitychange',()=>{if(wakeWanted&&document.visibilityState==='visible')applyWake()});
+function applyAuto(){localStorage.setItem('saicams.autoRefresh',String(autoMins));
+ document.getElementById('autoRefresh').value=String(autoMins);
+ clearInterval(autoTimer);autoTimer=null;
+ if(autoMins>0)autoTimer=setInterval(()=>{render();if(bigCam&&document.getElementById('big').classList.contains('open'))openBig(bigCam)},autoMins*60000);}
+document.getElementById('autoRefresh').onchange=e=>{autoMins=parseInt(e.target.value)||0;applyAuto();toast(autoMins?'↻ Auto-refresh every '+autoMins+' min':'Auto-refresh off')};
+document.getElementById('pipBtn').onclick=async()=>{
+ const v=document.getElementById('bigView')._view;
+ if(!v||!v._el||v._el.tagName!=='VIDEO'){toast('PiP only works on video (HLS/RTSP) cameras');return}
+ try{
+  if(document.pictureInPictureElement)await document.exitPictureInPicture();
+  else if(v._el.requestPictureInPicture)await v._el.requestPictureInPicture();
+  else toast('Picture-in-Picture not supported in this browser');
+ }catch(e){toast('Picture-in-Picture blocked for this camera')}
+};
+let recorder=null,recChunks=[],recRaf=null,recStream=null;
+function stopRecording(silent){
+ if(recRaf)cancelAnimationFrame(recRaf);recRaf=null;
+ if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;
+ const btn=document.getElementById('recBtn');btn.textContent='⏺ Record';btn.classList.remove('recording');
+ if(recorder&&recorder.state!=='inactive'){if(silent)recorder.onstop=null;try{recorder.stop()}catch(e){}}
+ recorder=null;
+}
+document.getElementById('recBtn').onclick=()=>{
+ if(recorder){stopRecording(false);return}
+ const v=document.getElementById('bigView')._view;if(!v)return;
+ const el=v._el;
+ if(!window.MediaRecorder){toast('Recording not supported in this browser');return}
+ try{
+  const c=document.createElement('canvas');
+  c.width=el.videoWidth||el.naturalWidth||640;c.height=el.videoHeight||el.naturalHeight||360;
+  const ctx=c.getContext('2d');
+  const draw=()=>{try{ctx.drawImage(el,0,0,c.width,c.height)}catch(e){}recRaf=requestAnimationFrame(draw)};
+  draw();
+  recStream=c.captureStream(25);
+  recorder=new MediaRecorder(recStream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
+  recChunks=[];recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+  recorder.onstop=()=>{
+    if(recRaf)cancelAnimationFrame(recRaf);recRaf=null;
+    if(recStream)recStream.getTracks().forEach(t=>t.stop());recStream=null;
+    const btn=document.getElementById('recBtn');btn.textContent='⏺ Record';btn.classList.remove('recording');recorder=null;
+    if(!recChunks.length){toast('Nothing recorded — this camera may block recording');return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(recChunks,{type:'video/webm'}));
+    a.download=(bigCam?bigCam.name:'camera')+'-clip.webm';a.click();toast('Clip saved 🎬');
+  };
+  recorder.start(500);
+  const btn=document.getElementById('recBtn');btn.textContent='⏹ Stop';btn.classList.add('recording');
+  toast('⏺ Recording… tap Stop to save');
+ }catch(e){stopRecording(true);toast('Cannot record this camera (browser blocked it)')}
+};
+applyTheme();applyLayout();applyFavFirst();applyClock();applyAuto();if(wakeWanted)applyWake();
 gatewayStatus();
 render();
 </script></body></html>
