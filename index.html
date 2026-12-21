@@ -66,6 +66,11 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 .menuTop{display:flex;align-items:center;gap:10px}.menuTop h2{flex:1}
 .menuBtn{display:flex;width:100%;text-align:left;align-items:center;gap:11px;margin-top:10px;padding:14px 16px;border-radius:20px;font-size:15px}
 .menuBtn span{font-size:19px}
+.setup{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px;background:linear-gradient(150deg,rgba(20,28,80,.9),rgba(60,20,90,.9));color:#eef2ff}
+.setup .big-ico{font-size:34px}.setup p{margin:0;font-size:13px;line-height:1.55;max-width:420px}
+pre{background:rgba(5,8,26,.6);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:11px 13px;overflow-x:auto;font-size:12.5px;line-height:1.55;color:#9fe3ff}
+pre code{background:none;border:0;padding:0;color:inherit}
+.hint{font-size:12.5px;color:#cfd9ff;line-height:1.55;margin:6px 0 0}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
  .glass,button,#toast{background:rgba(22,28,64,.96)}}
 @media(max-width:520px){.grid{grid-template-columns:1fr}header h1{font-size:18px}header .sub{display:none}header button{padding:9px 11px}}
@@ -83,7 +88,8 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 <label>Type</label><select id="fType">
 <option value="auto">Auto-detect from URL</option><option value="mjpeg">MJPEG stream (.mjpg / .cgi)</option>
 <option value="hls">HLS stream (.m3u8)</option><option value="snapshot">Snapshot image (.jpg, auto-refresh)</option>
-<option value="embed">Web page / embed (iframe)</option></select>
+<option value="embed">Web page / embed (iframe)</option><option value="rtsp">RTSP (via home gateway)</option></select>
+<label>Stream name (RTSP only, optional — name in go2rtc / path in MediaMTX)</label><input id="fStream" placeholder="e.g. frontdoor" autocapitalize="off" autocorrect="off">
 <label>Snapshot refresh (seconds, snapshot type only)</label><input id="fRefresh" type="number" min="1" max="60" value="2">
 <div class="row"><button class="primary" id="saveBtn">Save camera</button><button id="cancelBtn">Cancel</button></div>
 <p>🔒 Privacy: camera links are saved only in this browser on this device (localStorage). They are never uploaded anywhere.</p>
@@ -96,6 +102,16 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 <button class="menuBtn" id="menuAdd"><span>＋</span>Add camera</button>
 <button class="menuBtn" id="menuRefresh"><span>↻</span>Refresh all cameras</button>
 <button class="menuBtn" id="menuHow"><span>📖</span>Instructions</button>
+<button class="menuBtn" id="menuRtsp"><span>📡</span>RTSP gateway setup</button>
+<h3 id="gatewayTitle">📡 RTSP gateway</h3>
+<p>Browsers cannot play <code>rtsp://</code> links directly. A small free <b>gateway</b> program on a home computer, Raspberry Pi or NAS converts RTSP to HLS so SaiCams can play it. Set it up once (instructions below), then paste its address here.</p>
+<label>Gateway type</label><select id="gType">
+<option value="go2rtc">go2rtc (port 1984)</option>
+<option value="mediamtx">MediaMTX (HLS port 8888)</option></select>
+<label>Gateway address</label><input id="gBase" placeholder="http://192.168.1.10:1984" autocapitalize="off" autocorrect="off">
+<p class="hint">Examples: go2rtc <code>http://192.168.1.10:1984</code> · MediaMTX <code>http://192.168.1.10:8888</code> (use the IP of the computer running the gateway).</p>
+<div class="row"><button class="primary" id="gSave">Save gateway</button><button id="gClear">Clear</button></div>
+<p class="hint" id="gStatus"></p>
 <h3 id="howTitle">📖 Instructions</h3>
 <ol>
 <li><b>Add a camera:</b> tap <b>Add camera</b>, type a name (like <i>Front Door</i>), paste the camera link, keep Type on <b>Auto-detect</b>, then tap <b>Save camera</b>.</li>
@@ -108,6 +124,7 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 <li><b>MJPEG</b> — live video stream, links often end in <code>.mjpg</code> or <code>.cgi</code>.</li>
 <li><b>HLS</b> — links end in <code>.m3u8</code>, plays with sound controls.</li>
 <li><b>Snapshot</b> — a <code>.jpg</code> photo link; SaiCams refreshes it every few seconds (set the refresh time in the form).</li>
+<li><b>RTSP</b> — <code>rtsp://...</code> links from most IP cameras/NVRs. Plays through your home gateway (see <b>RTSP gateway setup</b> below).</li>
 <li><b>Embed</b> — a camera web page shown inside the card. Some pages refuse to be embedded and may look blank.</li>
 </ul>
 <h3>🔎 How to find your camera link</h3>
@@ -115,8 +132,39 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 <li>Find the camera's IP address in your router app or camera app (often like <code>192.168.1.50</code>).</li>
 <li>Common MJPEG links: <code>http://CAMERA-IP:8080/video.mjpg</code>, <code>http://CAMERA-IP/cgi-bin/mjpg/video.cgi</code>, <code>http://CAMERA-IP:8080/?action=stream</code></li>
 <li>Snapshot link example: <code>http://CAMERA-IP/snapshot.jpg</code> — SaiCams refreshes it automatically.</li>
-<li><b>RTSP</b> links (<code>rtsp://...</code>) cannot play directly in a browser. Turn on MJPEG or HLS in your camera/NVR settings, or use a converter on a home computer.</li>
+<li><b>RTSP</b> links (<code>rtsp://...</code>) play through a home gateway — see the RTSP section below. Or turn on MJPEG/HLS in your camera/NVR settings if it offers them.</li>
 <li>⚠️ If this page is opened over HTTPS, some browsers block plain <code>http://</code> camera links (mixed content). If a camera shows a red error dot, try the camera's HTTPS link if it has one.</li>
+</ul>
+<h3 id="rtspTitle">📡 RTSP cameras (gateway setup)</h3>
+<p><b>Why a gateway?</b> Browsers have no RTSP player built in, so an <code>rtsp://</code> link alone will never play in SaiCams — or any website. A gateway program running on your home network converts RTSP into HLS, which browsers <i>can</i> play. You set it up once; after that, adding an RTSP camera is just paste-the-link.</p>
+<p><b>Option A — go2rtc (easiest)</b></p>
+<ol>
+<li>On a home computer, Raspberry Pi or NAS that stays on, download <b>go2rtc</b> from its GitHub releases page (AlexxIT/go2rtc) and run it. Its web page/API is at <code>http://THAT-COMPUTER-IP:1984</code>.</li>
+<li>Give each camera a name in <code>go2rtc.yaml</code> next to the program:</li>
+</ol>
+<pre><code>streams:
+  frontdoor: rtsp://user:password@192.168.1.50:554/stream1
+  garden: rtsp://user:password@192.168.1.51:554/stream1</code></pre>
+<ol start="3">
+<li>In SaiCams menu → <b>RTSP gateway</b>: type = <b>go2rtc</b>, address = <code>http://THAT-COMPUTER-IP:1984</code>, tap <b>Save gateway</b>.</li>
+<li>Add the camera: paste its <code>rtsp://...</code> link and put the same name (<code>frontdoor</code>) in the <b>Stream name</b> field. SaiCams then plays <code>http://GATEWAY:1984/api/stream.m3u8?src=frontdoor</code>. If you leave Stream name empty, SaiCams sends the full RTSP link as <code>src</code> instead — named streams are more reliable.</li>
+</ol>
+<p><b>Option B — MediaMTX</b></p>
+<ol>
+<li>Download <b>MediaMTX</b> (bluenviron/mediamtx) on the same kind of always-on home computer and run it. HLS plays on port <code>8888</code>.</li>
+<li>Define a path per camera in <code>mediamtx.yml</code>:</li>
+</ol>
+<pre><code>paths:
+  frontdoor:
+    source: rtsp://user:password@192.168.1.50:554/stream1</code></pre>
+<ol start="3">
+<li>In SaiCams menu → <b>RTSP gateway</b>: type = <b>MediaMTX</b>, address = <code>http://THAT-COMPUTER-IP:8888</code>, tap <b>Save gateway</b>.</li>
+<li>Add the camera with its <code>rtsp://...</code> link and <b>Stream name</b> = the path name (<code>frontdoor</code>). SaiCams plays <code>http://GATEWAY:8888/frontdoor/index.m3u8</code>. If Stream name is empty, SaiCams uses a simplified version of the camera name as the path.</li>
+</ol>
+<ul>
+<li>⚠️ <b>Safety:</b> keep the gateway on home Wi-Fi or behind a VPN only — never forward its ports to the internet. Anyone who can reach the gateway may be able to watch your cameras. Use strong, unique passwords on cameras and gateway.</li>
+<li>⚠️ This page is HTTPS, so some browsers block plain <code>http://</code> gateway/camera addresses on your home network (mixed content). If an RTSP camera shows a red error dot, that may be why — the gateway itself may still be working.</li>
+<li>RTSP links often look like <code>rtsp://user:password@192.168.1.50:554/stream1</code> — check your camera/NVR manual or app for the exact path.</li>
 </ul>
 <h3>🔒 Privacy &amp; safety</h3>
 <ul>
@@ -133,16 +181,25 @@ input:focus,select:focus{outline:2px solid rgba(120,200,255,.75);outline-offset:
 <div id="toast" class="glass"></div>
 
 <script>
-const KEY='saicams.cameras.v1';
+const KEY='saicams.cameras.v1', GKEY='saicams.gateway';
 const DEMOS=[
  {id:'demo1',name:'Demo Stream (test video)',url:'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8',type:'hls',refresh:2,demo:true},
  {id:'demo2',name:'Demo Snapshot (refreshing photo)',url:'https://picsum.photos/640/360',type:'snapshot',refresh:5,demo:true}
 ];
 let cams=load(), editingId=null, timers=[], hlsList=[], bigCam=null;
+let gateway=loadGateway();
+function loadGateway(){try{const v=JSON.parse(localStorage.getItem(GKEY));if(v&&v.base)return{type:v.type==='mediamtx'?'mediamtx':'go2rtc',base:String(v.base).replace(/\/+$/,'')}}catch(e){}return{type:'go2rtc',base:''}}
+function slug(s){return String(s||'camera').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'camera'}
+function rtspPlaybackUrl(cam){
+ if(!gateway.base)return null;
+ if(gateway.type==='mediamtx')return gateway.base+'/'+encodeURIComponent(cam.stream||slug(cam.name))+'/index.m3u8';
+ return gateway.base+'/api/stream.m3u8?src='+encodeURIComponent(cam.stream||cam.url);
+}
 function load(){try{const v=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(v))return v}catch(e){}return DEMOS.slice()}
 function save(){localStorage.setItem(KEY,JSON.stringify(cams))}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
 function detect(url,type){if(type&&type!=='auto')return type;const u=url.toLowerCase();
+ if(u.startsWith('rtsp://')||u.startsWith('rtsps://'))return 'rtsp';
  if(u.includes('.m3u8'))return 'hls';
  if(u.includes('.mjpg')||u.includes('mjpg')||u.includes('.cgi')||u.includes('action=stream'))return 'mjpeg';
  if(/\.(jpg|jpeg|png)(\?|$)/.test(u)||u.includes('snapshot'))return 'snapshot';
@@ -153,12 +210,19 @@ function makeView(cam,big){
  const dot=document.createElement('span');dot.className='dot';
  const type=detect(cam.url,cam.type);
  let el;
- if(type==='hls'){
+ const playUrl=type==='rtsp'?rtspPlaybackUrl(cam):cam.url;
+ if(type==='rtsp'&&!playUrl){
+   el=document.createElement('div');el.className='setup';
+   el.innerHTML='<div class="big-ico">📡</div><b>RTSP needs a gateway</b><p>Browsers cannot play RTSP directly. Set up go2rtc or MediaMTX on your home network, then add its address in the menu.</p>';
+   const b=document.createElement('button');b.className='primary';b.textContent='Open RTSP setup';
+   b.onclick=e=>{e.stopPropagation();openRtspHelp()};
+   el.appendChild(b);dot.className='dot error';
+ }else if(type==='hls'||type==='rtsp'){
    el=document.createElement('video');el.autoplay=true;el.muted=true;el.playsInline=true;el.controls=!!big;
-   if(window.Hls&&Hls.isSupported()){const h=new Hls();h.loadSource(cam.url);h.attachMedia(el);hlsList.push(h);
+   if(window.Hls&&Hls.isSupported()){const h=new Hls();h.loadSource(playUrl);h.attachMedia(el);hlsList.push(h);
      h.on(Hls.Events.MANIFEST_PARSED,()=>{dot.className='dot live';el.play().catch(()=>{})});
      h.on(Hls.Events.ERROR,(e,d)=>{if(d.fatal)dot.className='dot error'});}
-   else if(el.canPlayType('application/vnd.apple.mpegurl')){el.src=cam.url;el.addEventListener('canplay',()=>dot.className='dot live')}
+   else if(el.canPlayType('application/vnd.apple.mpegurl')){el.src=playUrl;el.addEventListener('canplay',()=>dot.className='dot live')}
    else dot.className='dot error';
    el.addEventListener('playing',()=>dot.className='dot live');el.addEventListener('error',()=>dot.className='dot error');
  }else if(type==='snapshot'){
@@ -229,6 +293,7 @@ function openForm(cam){
  document.getElementById('fUrl').value=cam?cam.url:'';
  document.getElementById('fType').value=cam?cam.type:'auto';
  document.getElementById('fRefresh').value=cam?(cam.refresh||2):2;
+ document.getElementById('fStream').value=cam?(cam.stream||''):'';
  const p=document.getElementById('formPanel');p.style.display='block';p.scrollIntoView({behavior:'smooth'});
 }
 document.getElementById('addBtn').onclick=()=>openForm(null);
@@ -238,11 +303,12 @@ document.getElementById('saveBtn').onclick=()=>{
  const name=document.getElementById('fName').value.trim()||'Camera';
  const url=document.getElementById('fUrl').value.trim();
  if(!url){toast('Paste a camera URL first');return}
- if(/^rtsp:/i.test(url)){toast('RTSP cannot play in a browser — use MJPEG/HLS link');return}
- const data={name,url,type:document.getElementById('fType').value,refresh:parseInt(document.getElementById('fRefresh').value)||2};
+ const data={name,url,type:document.getElementById('fType').value,refresh:parseInt(document.getElementById('fRefresh').value)||2,stream:document.getElementById('fStream').value.trim()};
  if(editingId){cams=cams.map(c=>c.id===editingId?Object.assign({},c,data,{demo:false}):c)}
  else cams.push(Object.assign({id:'c'+Date.now()},data));
- save();document.getElementById('formPanel').style.display='none';render();toast('Camera saved 📹');
+ save();document.getElementById('formPanel').style.display='none';render();
+ if(detect(url,data.type)==='rtsp'&&!gateway.base){toast('RTSP camera saved — now set up the gateway 📡');openRtspHelp()}
+ else toast('Camera saved 📹');
 };
 const menuEl=document.getElementById('menu'),scrim=document.getElementById('scrim');
 function setMenu(open){menuEl.classList.toggle('open',open);scrim.classList.toggle('open',open)}
@@ -253,5 +319,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
 document.getElementById('menuAdd').onclick=()=>{setMenu(false);openForm(null)};
 document.getElementById('menuRefresh').onclick=()=>{setMenu(false);render();toast('Refreshing cameras ↻')};
 document.getElementById('menuHow').onclick=()=>document.getElementById('howTitle').scrollIntoView({behavior:'smooth'});
+function openRtspHelp(){
+ if(document.getElementById('big').classList.contains('open'))closeBig();
+ setMenu(true);
+ setTimeout(()=>document.getElementById('gatewayTitle').scrollIntoView({behavior:'smooth'}),360);
+}
+document.getElementById('menuRtsp').onclick=openRtspHelp;
+function gatewayStatus(){
+ document.getElementById('gType').value=gateway.type;
+ document.getElementById('gBase').value=gateway.base;
+ document.getElementById('gStatus').textContent=gateway.base
+  ?'✅ Gateway saved: '+(gateway.type==='mediamtx'?'MediaMTX':'go2rtc')+' at '+gateway.base+' — RTSP cameras will play through it.'
+  :'No gateway saved yet — RTSP cameras will show a setup card until you add one.';
+}
+document.getElementById('gSave').onclick=()=>{
+ const base=document.getElementById('gBase').value.trim().replace(/\/+$/,'');
+ if(!/^https?:\/\//i.test(base)){toast('Gateway address must start with http:// or https://');return}
+ gateway={type:document.getElementById('gType').value,base};
+ localStorage.setItem(GKEY,JSON.stringify(gateway));
+ gatewayStatus();render();toast('Gateway saved 📡');
+};
+document.getElementById('gClear').onclick=()=>{
+ gateway={type:'go2rtc',base:''};localStorage.removeItem(GKEY);
+ gatewayStatus();render();toast('Gateway cleared');
+};
+gatewayStatus();
 render();
 </script></body></html>
